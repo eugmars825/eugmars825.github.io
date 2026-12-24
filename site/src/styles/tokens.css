@@ -1,0 +1,20 @@
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --surface-recessed: #0b0d11; --surface-base: #101318; --surface-elevated: #151920; --surface-card: #181c23;
+  --surface-hover: #212630; --surface-track: #13171e;
+  --text-primary: #f3f1ee; --text-secondary: #b2b8c2; --text-muted: #929ba8;
+  --border-subtle: rgba(243,241,238,0.10); --border-strong: rgba(243,241,238,0.22); --border-control: #626b79;
+  --action-primary: #e87856; --action-primary-hover: #f09072; --action-primary-active: #d9623e;
+  --action-primary-text: #1a0905; --action-link: #f09072; --focus-ring: #e87856;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --surface-recessed: #eeeae2; --surface-base: #f6f4ef; --surface-elevated: #ffffff; --surface-card: #ffffff;
+  --surface-hover: #f2efe9; --surface-track: #ebe7df;
+  --text-primary: #181512; --text-secondary: #4f4a43; --text-muted: #575149;
+  --border-subtle: rgba(24,21,18,0.10); --border-strong: rgba(24,21,18,0.22); --border-control: #827b72;
+  --action-primary: #b84220; --action-primary-hover: #9e3618; --action-primary-active: #822b12;
+  --action-primary-text: #ffffff; --action-link: #9e3618; --focus-ring: #b84220;
+}
