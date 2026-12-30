@@ -20,11 +20,14 @@ interface Project {
 }
 
 const PROJECTS: Project[] = [
-  { id: "crossmac", name: "CrossMac", category: "Desktop Apps", group: 1, lang: "JavaScript", license: "MIT", featuredSpan: 6,
-    desc: "Run compatible macOS .dmg and .zip apps natively on Windows 10/11 inside isolated bottles with zero macOS VM, Linux VM, or WSL.",
+  { id: "vela-browser", name: "Vela Browser", category: "Desktop Apps", group: 1, lang: "Rust", license: "MITNC-1.0", featuredSpan: 4,
+    desc: "Arc-style ultra-low-RAM cross-platform browser with live Chrome Core and Firefox Gecko switching, Dust Slant UI, and browser migration.",
+    siteUrl: "https://eugmars825.github.io/vela-browser/", repoUrl: "https://github.com/eugmars825/vela-browser" },
+  { id: "crossmac", name: "CrossMac", category: "Desktop Apps", group: 1, lang: "C++", license: "MIT", featuredSpan: 4,
+    desc: "Run Mac .dmg and .zip apps on Windows 10/11: instant Zero-VM native bottles by default, plus a built-in 1-click macOS engine for Swift, AppKit, and Metal apps.",
     siteUrl: "https://eugmars825.github.io/crossmac/", repoUrl: "https://github.com/eugmars825/crossmac" },
-  { id: "CamUP", name: "CamUP", category: "Desktop Apps", group: 1, lang: "Python", license: "MITNC-1.0", featuredSpan: 6,
-    desc: "Automatic Windows and macOS USB backup for Insta360 and DJI Action cameras to Google Drive, rclone clouds, and NAS.",
+  { id: "CamUP", name: "CamUP", category: "Desktop Apps", group: 1, lang: "Python", license: "MITNC-1.0", featuredSpan: 4,
+    desc: "Automatic Windows and macOS USB and cloud backup for Insta360, DJI Action, and DCIM cameras to Google Drive, rclone clouds, and NAS.",
     siteUrl: "https://eugmars825.github.io/CamUP/", repoUrl: "https://github.com/eugmars825/CamUP" },
   { id: "transit-eta", name: "Transit ETA", category: "Web PWAs", group: 0, lang: "TypeScript", license: "MITNC-1.0", featuredSpan: 4,
     desc: "Live bus, minibus, rail, tram, and ferry ETAs with a journey planner across Hong Kong and six more cities.",
@@ -38,6 +41,9 @@ const PROJECTS: Project[] = [
   { id: "quota-watch-for-ai", name: "Quota Watch for AI", category: "Desktop Apps", group: 1, lang: "Rust", license: "MITNC-1.0",
     desc: "Native Rust desktop AI quota monitor with 26 built-in provider profiles, offline log scanning, and a Windows 11 taskbar bar.",
     siteUrl: "https://eugmars825.github.io/quota-watch-for-ai/", repoUrl: "https://github.com/eugmars825/quota-watch-for-ai" },
+  { id: "agent-usage-monitor", name: "Agent Usage Monitor", category: "Desktop Apps", group: 1, lang: "Python", license: "MITNC-1.0",
+    desc: "Windows 11 sheer-glass taskbar bar, side notch, and tray monitor for AI coding agent usage and quota limits.",
+    siteUrl: "https://eugmars825.github.io/agent-usage-monitor/", repoUrl: "https://github.com/eugmars825/agent-usage-monitor" },
   { id: "gemini-app-delegate-win", name: "gemini-app-delegate-win", category: "CLI & Security", group: 2, lang: "Python", license: "MITNC-1.0 / MIT",
     desc: "Windows & macOS CLI, stdio MCP server, and Antigravity quota-fallback plugin driving the native Gemini desktop app.",
     siteUrl: "https://eugmars825.github.io/gemini-app-delegate-win/", repoUrl: "https://github.com/eugmars825/gemini-app-delegate-win" },
@@ -62,9 +68,9 @@ const PROJECTS: Project[] = [
 ];
 
 const CATEGORIES = [
-  { id: "all", label: "All (13)", group: "all" as const },
+  { id: "all", label: "All (15)", group: "all" as const },
   { id: "Web PWAs", label: "Web PWAs (3)", group: 0 as const },
-  { id: "Desktop Apps", label: "Desktop Apps (3)", group: 1 as const },
+  { id: "Desktop Apps", label: "Desktop Apps (5)", group: 1 as const },
   { id: "CLI & Security", label: "CLI & Security (2)", group: 2 as const },
   { id: "Antigravity Plugins", label: "Plugins (5)", group: 3 as const },
 ];
@@ -102,7 +108,7 @@ export function App() {
           <a href="#top" className="brand-link"><span className="brand-index" aria-hidden="true" /><span>eugmars825</span></a>
           <nav className="desktop-nav" aria-label="Primary navigation">
             <a className="nav-link" href="#featured">Featured</a>
-            <a className="nav-link" href="#directory">All 13 Projects</a>
+            <a className="nav-link" href="#directory">All 15 Projects</a>
             <a className="nav-link" href="https://github.com/eugmars825">GitHub</a>
           </nav>
           <div className="header-actions">
@@ -114,7 +120,7 @@ export function App() {
             </button>
           </div>
         </div>
-        <AnimatePresence>{mobileOpen && <motion.nav className="mobile-drawer" aria-label="Mobile navigation" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}><a href="#featured" onClick={() => setMobileOpen(false)}>Featured</a><a href="#directory" onClick={() => setMobileOpen(false)}>All 13 Projects</a><a href="https://github.com/eugmars825">GitHub</a></motion.nav>}</AnimatePresence>
+        <AnimatePresence>{mobileOpen && <motion.nav className="mobile-drawer" aria-label="Mobile navigation" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}><a href="#featured" onClick={() => setMobileOpen(false)}>Featured</a><a href="#directory" onClick={() => setMobileOpen(false)}>All 15 Projects</a><a href="https://github.com/eugmars825">GitHub</a></motion.nav>}</AnimatePresence>
       </header>
 
       <main id="main-content">
@@ -122,8 +128,8 @@ export function App() {
           <div className="f2-container f2-grid-12">
             <div className="hero-copy-col">
               <h1 className="hero-title">Tools, desktop apps, and plugins built in the open</h1>
-              <p className="hero-lede">13 public projects by eugmars825, each paired with its own dedicated website: Hong Kong daily-life PWAs, Windows and macOS utilities, network exclusion kits, and Antigravity plugins.</p>
-              <div className="hero-facts tabular-nums"><span>3 Web PWAs</span><span>3 Desktop Apps</span><span>2 CLI / Security</span><span>5 Plugins</span></div>
+              <p className="hero-lede">15 public projects by eugmars825, each paired with its own dedicated website: Hong Kong daily-life PWAs, Windows and macOS utilities, network exclusion kits, and Antigravity plugins.</p>
+              <div className="hero-facts tabular-nums"><span>3 Web PWAs</span><span>5 Desktop Apps</span><span>2 CLI / Security</span><span>5 Plugins</span></div>
             </div>
             <div className="hero-stage-col">
               <HeroCanvas theme={theme} projects={ORBITAL_DATA} hoveredId={hoveredId} activeGroup={activeGroup} />
@@ -164,7 +170,7 @@ export function App() {
         <section id="directory" className="band">
           <div className="f2-container">
             <div className="section-head">
-              <h2 className="section-title">Complete Directory (13 Public Projects)</h2>
+              <h2 className="section-title">Complete Directory (15 Public Projects)</h2>
               <p className="section-desc">Every public repository includes a live GitHub Pages site linked directly below.</p>
             </div>
             <div className="filter-bar">
@@ -178,7 +184,7 @@ export function App() {
               </div>
               <label htmlFor="hub-search" style={{ margin: 0 }}>
                 <span style={{ position: "absolute", left: "-9999px" }}>Search projects</span>
-                <input id="hub-search" type="search" className="search-input" placeholder="Search 13 projects..." value={query} onChange={(e) => setQuery(e.target.value)} />
+                <input id="hub-search" type="search" className="search-input" placeholder="Search 15 projects..." value={query} onChange={(e) => setQuery(e.target.value)} />
               </label>
             </div>
 

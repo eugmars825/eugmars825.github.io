@@ -68,7 +68,7 @@ export function HeroCanvas({ theme, projects, hoveredId, activeGroup }: HeroCanv
       ringGroups.push(rg);
     });
 
-    // 13 project nodes
+    // Project nodes
     const nodeEntries: { id: string; group: number; mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial }[] = [];
     const counts = [0, 0, 0, 0];
     const totals = [0, 0, 0, 0];
@@ -152,10 +152,10 @@ export function HeroCanvas({ theme, projects, hoveredId, activeGroup }: HeroCanv
   }, [projects]);
 
   return (
-    <div ref={wrapRef} className="scene-stage" aria-label="3D orbital map of 13 public projects grouped into four rings">
+    <div ref={wrapRef} className="scene-stage" aria-label={`3D orbital map of ${projects.length} public projects grouped into four rings`}>
       {failed ? <div className="scene-fallback"><p>3D preview unavailable.</p></div> : <canvas ref={canvasRef} className="scene-canvas" />}
       <div className="scene-controls">
-        <span className="scene-legend tabular-nums">13 projects / 4 orbits</span>
+        <span className="scene-legend tabular-nums">{projects.length} projects / 4 orbits</span>
         <button type="button" className="scene-toggle-btn" data-scene-toggle aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
           {paused ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
           <span>{paused ? "Play 3D scene" : "Pause 3D scene"}</span>
