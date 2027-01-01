@@ -39,6 +39,20 @@ type Theme = "dark" | "light";
 const spring = { type: "spring" as const, stiffness: 450, damping: 36, mass: 0.8 };
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
+interface HeroBgSlide {
+  id: string;
+  label: string;
+  src: string;
+}
+
+const HERO_BG_SLIDES: HeroBgSlide[] = [
+  { id: "bg-trailer", label: "Bike Trailer", src: "./media/portfolio/trailer-hero.webp" },
+  { id: "bg-spacev", label: "LEGO Space V", src: "./media/portfolio/spacev-hero.webp" },
+  { id: "bg-envy-studio", label: "Envy Studio", src: "./media/portfolio/envy-studio.webp" },
+  { id: "bg-trailer-model", label: "Scale Model", src: "./media/portfolio/trailer-detail.webp" },
+  { id: "bg-cad", label: "Control Drawing", src: "./media/portfolio/envy-drawing.webp" },
+];
+
 interface HeroSpecimen {
   id: string;
   num: string;
@@ -259,6 +273,8 @@ export function App() {
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerPreviewIdx, setDrawerPreviewIdx] = useState(0);
+  const [bgSlideIdx, setBgSlideIdx] = useState(0);
+  const [bgPaused, setBgPaused] = useState(false);
   const [filterId, setFilterId] = useState<FilterCategoryId>("all");
   const [query, setQuery] = useState("");
   const [activePillLabel, setActivePillLabel] = useState<string | null>(null);
@@ -363,6 +379,15 @@ export function App() {
     return () => mq.removeEventListener("change", update);
   }, [shouldReduceMotion]);
 
+  useEffect(() => {
+    if (bgPaused || shouldReduceMotion) return undefined;
+    const timer = window.setInterval(() => {
+      setBgSlideIdx((i) => (i + 1) % HERO_BG_SLIDES.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [bgPaused, shouldReduceMotion]);
+
+  const activeBgSlide = HERO_BG_SLIDES[bgSlideIdx] ?? HERO_BG_SLIDES[0];
   const activeSpecimen = HERO_SPECIMENS[specimenIdx] ?? HERO_SPECIMENS[0];
   const currentAct = REEL_ACTS[activeAct] ?? REEL_ACTS[0];
   const activeCraftIdx = Math.max(
@@ -694,8 +719,24 @@ export function App() {
       </nav>
 
       <main id="main-content">
-        {/* Band 0: Clean Monumental Full-Viewport Opening Hero */}
+        {/* Band 0: Clean Monumental Full-Viewport Opening Hero with Ambient Slideshow */}
         <section id="top" className="hero-section">
+          <div className="hero-bg-slideshow" aria-hidden="true">
+            <AnimatePresence mode="sync">
+              <motion.img
+                key={activeBgSlide.id}
+                src={activeBgSlide.src}
+                alt=""
+                className="hero-bg-img"
+                initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 1.1, ease: easeOut }}
+              />
+            </AnimatePresence>
+            <div className="hero-bg-scrim" />
+          </div>
+
           <div className="f2-container hero-opening">
             <h1 className="hero-title">
               <span>PHYSICAL</span>
@@ -735,6 +776,31 @@ export function App() {
                     <dd>HKDI / BCU</dd>
                   </div>
                 </dl>
+                <div className="hero-bg-controls">
+                  <span className="hero-bg-label tabular-nums" data-hero-bg-label>
+                    BG 0{bgSlideIdx + 1} / 0{HERO_BG_SLIDES.length} | {activeBgSlide.label}
+                  </span>
+                  <div className="hero-bg-btns">
+                    <button
+                      type="button"
+                      className="hero-bg-btn"
+                      data-hero-bg-toggle
+                      aria-pressed={bgPaused}
+                      onClick={() => setBgPaused((p) => !p)}
+                    >
+                      {bgPaused ? "Play BG" : "Pause BG"}
+                    </button>
+                    <button
+                      type="button"
+                      className="hero-bg-btn"
+                      data-hero-bg-next
+                      aria-label="Next hero background slide"
+                      onClick={() => setBgSlideIdx((i) => (i + 1) % HERO_BG_SLIDES.length)}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
                 {isStickyScroll && (
                   <p className="hero-scroll-hint tabular-nums">SCROLL TO EXPLORE | 09 PAGES</p>
                 )}
