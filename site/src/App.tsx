@@ -44,6 +44,7 @@ interface HeroSpecimen {
   num: string;
   label: string;
   title: string;
+  summary: string;
   meta: string;
   src: string;
   alt: string;
@@ -60,6 +61,7 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     num: "01",
     label: "Bike Trailer",
     title: "Various Bike Trailer",
+    summary: "40 L waterproof cycle-camping trailer with sub-10-second hitch and fold-out table.",
     meta: "Industrial Design | 2022 | BCU",
     src: "./media/portfolio/trailer-hero.webp",
     alt: "KeyShot render of four colorway editions of the Various bike camping trailer on a forest trail",
@@ -73,6 +75,7 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     num: "02",
     label: "Envy V2",
     title: "Envy V2",
+    summary: "360-degree clamshell mobile controller engineered for transit commuters with secondary screen.",
     meta: "Industrial Design | 2021 | HKDI",
     src: "./media/portfolio/envy-hero.webp",
     alt: "Envy V2 mobile gaming controller case hero board showing matte black clamshell render and transit commuter sketches",
@@ -86,6 +89,7 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     num: "03",
     label: "CrossMac",
     title: "CrossMac",
+    summary: "Run Mac .dmg apps on Windows 10/11 with Zero-VM native bottles and optional 1-click macOS engine.",
     meta: "Desktop App | C++ | Live Site",
     src: "./media/flagships/crossmac-preview.webp",
     alt: "CrossMac Windows 11 desktop banner showing Mode 1 Zero-VM native bottles and Mode 2 built-in macOS engine",
@@ -99,6 +103,7 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     num: "04",
     label: "Vela Browser",
     title: "Vela Browser",
+    summary: "Low-RAM Arc-style browser with live Chrome Core and Gecko switching and Dust Slant UI.",
     meta: "Desktop App | Rust | Live Site",
     src: "./media/flagships/vela-preview.webp",
     alt: "Vela Browser promo banner showing Dust Slant UI and live Chrome Core and Gecko switching",
@@ -120,9 +125,17 @@ interface DrawerLink {
 
 const DRAWER_LINKS: DrawerLink[] = [
   {
+    label: "FEATURED",
+    href: "#featured",
+    index: "01",
+    previewSrc: "./media/portfolio/trailer-hero.webp",
+    previewAlt: "Four colorway editions of Various bike trailer on a forest trail",
+    previewMeta: "4 Full-Page Studio Plates",
+  },
+  {
     label: "SHOWCASE",
     href: "#showcase",
-    index: "01",
+    index: "02",
     previewSrc: "./media/portfolio/envy-drawing.webp",
     previewAlt: "SolidWorks orthographic drawing of Envy V2 controller case",
     previewMeta: "Envy V2 Control Drawing | Act 01",
@@ -130,7 +143,7 @@ const DRAWER_LINKS: DrawerLink[] = [
   {
     label: "CRAFT",
     href: "#craft",
-    index: "02",
+    index: "03",
     previewSrc: "./media/portfolio/trailer-detail.webp",
     previewAlt: "Physical scale model of Various bike trailer on a studio desk",
     previewMeta: "Hardware, Desktop & Systems",
@@ -138,7 +151,7 @@ const DRAWER_LINKS: DrawerLink[] = [
   {
     label: "SOFTWARE",
     href: "#flagships",
-    index: "03",
+    index: "04",
     previewSrc: "./media/flagships/vela-preview.webp",
     previewAlt: "Vela Browser desktop promo preview",
     previewMeta: "16 Live Open-Source Sites",
@@ -146,15 +159,15 @@ const DRAWER_LINKS: DrawerLink[] = [
   {
     label: "INDUSTRIAL",
     href: "#industrial",
-    index: "04",
-    previewSrc: "./media/portfolio/trailer-hero.webp",
-    previewAlt: "Four colorway editions of Various bike trailer on a forest trail",
+    index: "05",
+    previewSrc: "./media/portfolio/envy-hero.webp",
+    previewAlt: "Envy V2 mobile gaming controller presentation board",
     previewMeta: "5 CAD & Product Design Studies",
   },
   {
     label: "INDEX (21)",
     href: "#directory",
-    index: "05",
+    index: "06",
     previewSrc: "./media/directory-mono-cover.webp",
     previewAlt: "Two-ink editorial print cover for the Complete 21-Work Index",
     previewMeta: "Filterable Ledger | 2019-2026",
@@ -162,7 +175,7 @@ const DRAWER_LINKS: DrawerLink[] = [
   {
     label: "BACKGROUND",
     href: "#background",
-    index: "06",
+    index: "07",
     previewSrc: "./media/portfolio/spacev-hero.webp",
     previewAlt: "KeyShot render of LEGO Space V rover on coastal sand",
     previewMeta: "Experience, HKDI & BCU",
@@ -171,13 +184,14 @@ const DRAWER_LINKS: DrawerLink[] = [
 
 const PAGE_SECTIONS = [
   { id: "top", num: "01", label: "Hero" },
-  { id: "showcase", num: "02", label: "Showcase" },
-  { id: "craft", num: "03", label: "Craft" },
-  { id: "toolkit", num: "04", label: "Toolchain" },
-  { id: "flagships", num: "05", label: "Software" },
-  { id: "industrial", num: "06", label: "Industrial" },
-  { id: "directory", num: "07", label: "Index (21)" },
-  { id: "background", num: "08", label: "Background" },
+  { id: "featured", num: "02", label: "Featured" },
+  { id: "showcase", num: "03", label: "Showcase" },
+  { id: "craft", num: "04", label: "Craft" },
+  { id: "toolkit", num: "05", label: "Toolchain" },
+  { id: "flagships", num: "06", label: "Software" },
+  { id: "industrial", num: "07", label: "Industrial" },
+  { id: "directory", num: "08", label: "Index (21)" },
+  { id: "background", num: "09", label: "Background" },
 ] as const;
 
 const FILTER_TABS: { id: FilterCategoryId; label: string }[] = [
@@ -263,7 +277,7 @@ export function App() {
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const modalImgWrapRef = useRef<HTMLDivElement>(null);
   const wheelLockRef = useRef(0);
-  const heroRef = useRef<HTMLElement>(null);
+  const featuredRef = useRef<HTMLElement>(null);
   const reelRef = useRef<HTMLElement>(null);
   const craftRef = useRef<HTMLElement>(null);
   const toolkitRef = useRef<HTMLElement>(null);
@@ -271,12 +285,12 @@ export function App() {
 
   const { scrollYProgress: pageScrollProgress } = useScroll();
 
-  const { scrollYProgress: heroProgress } = useScroll({
-    target: heroRef,
+  const { scrollYProgress: featuredProgress } = useScroll({
+    target: featuredRef,
     offset: ["start 68px", "end end"],
   });
-  const heroMediaY = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [0, 0] : [0, -14]);
-  const heroMediaScale = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.02]);
+  const featuredMediaY = useTransform(featuredProgress, [0, 1], shouldReduceMotion ? [0, 0] : [10, -10]);
+  const featuredMediaScale = useTransform(featuredProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.015]);
 
   const { scrollYProgress: reelProgress } = useScroll({
     target: reelRef,
@@ -301,7 +315,7 @@ export function App() {
   const pillDriftEven = useTransform(toolkitProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-12, 12]);
   const pillDriftOdd = useTransform(toolkitProgress, [0, 1], shouldReduceMotion ? [0, 0] : [12, -12]);
 
-  useMotionValueEvent(heroProgress, "change", (latest) => {
+  useMotionValueEvent(featuredProgress, "change", (latest) => {
     if (!isStickyScroll) return;
     const nextIdx = latest < 0.17 ? 0 : latest < 0.5 ? 1 : latest < 0.83 ? 2 : 3;
     if (nextIdx !== specimenIdx) setSpecimenIdx(nextIdx);
@@ -467,7 +481,7 @@ export function App() {
   const handleHeroSpecimen = (idx: number) => {
     setSpecimenIdx(idx);
     if (isStickyScroll) {
-      scrollSectionToFrac(heroRef.current, idx / (HERO_SPECIMENS.length - 1));
+      scrollSectionToFrac(featuredRef.current, idx / (HERO_SPECIMENS.length - 1));
     }
   };
 
@@ -548,6 +562,7 @@ export function App() {
           </div>
 
           <nav className="desktop-nav" aria-label="Primary navigation">
+            <a className="nav-link" href="#featured">Featured</a>
             <a className="nav-link" href="#showcase">Showcase</a>
             <a className="nav-link" href="#flagships">Software</a>
             <a className="nav-link" href="#industrial">Industrial</a>
@@ -626,7 +641,7 @@ export function App() {
                     className="studio-drawer-link studio-drawer-ext"
                     onClick={() => setDrawerOpen(false)}
                   >
-                    <span className="studio-drawer-num tabular-nums">07</span>
+                    <span className="studio-drawer-num tabular-nums">08</span>
                     <span>GITHUB</span>
                   </a>
                 </nav>
@@ -679,11 +694,60 @@ export function App() {
       </nav>
 
       <main id="main-content">
-        {/* Band 0: Full-Bleed Kinetic Studio Hero (Scroll-Driven 4-Plate Stage) */}
+        {/* Band 0: Clean Monumental Full-Viewport Opening Hero */}
+        <section id="top" className="hero-section">
+          <div className="f2-container hero-opening">
+            <h1 className="hero-title">
+              <span>PHYSICAL</span>
+              <span>HARDWARE</span>
+              <span className="hero-title-mixed">
+                <em>open-source</em> SOFTWARE.
+              </span>
+            </h1>
+
+            <div className="hero-deck">
+              <div className="hero-deck-copy">
+                <p className="hero-lede">
+                  Eugene Leung (eugmars825) designs physical hardware in SolidWorks and KeyShot and builds cross-platform desktop apps, Hong Kong transit and cinema PWAs, and developer tooling.
+                </p>
+                <div className="hero-cta-row">
+                  <a className="btn-primary" href="#featured">Inspect Featured Works</a>
+                  <a className="btn-secondary" href="#directory">Browse All 21 Works</a>
+                </div>
+              </div>
+
+              <div className="hero-deck-stats">
+                <dl className="hero-spec-table tabular-nums">
+                  <div className="hero-spec-cell">
+                    <dt>LIVE SITES</dt>
+                    <dd>16</dd>
+                  </div>
+                  <div className="hero-spec-cell">
+                    <dt>HARDWARE STUDIES</dt>
+                    <dd>05</dd>
+                  </div>
+                  <div className="hero-spec-cell">
+                    <dt>CAD CERT</dt>
+                    <dd>CSWA 2021</dd>
+                  </div>
+                  <div className="hero-spec-cell">
+                    <dt>TRAINING</dt>
+                    <dd>HKDI / BCU</dd>
+                  </div>
+                </dl>
+                {isStickyScroll && (
+                  <p className="hero-scroll-hint tabular-nums">SCROLL TO EXPLORE | 09 PAGES</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Band 1: Dedicated Full-Page Featured Works Showcase (4 Scroll-Snapped Stops) */}
         <section
-          id="top"
-          ref={heroRef}
-          className={`hero-section${isStickyScroll ? " hero-sticky-active" : ""}`}
+          id="featured"
+          ref={featuredRef}
+          className={`featured-section${isStickyScroll ? " featured-sticky-active" : ""}`}
         >
           {isStickyScroll && (
             <div className="snap-stops" aria-hidden="true">
@@ -696,123 +760,90 @@ export function App() {
               ))}
             </div>
           )}
-          <div className="hero-stage">
-            <div className="f2-container hero-grid">
-              <div className="hero-copy-col">
-                <h1 className="hero-title">
-                  <span>PHYSICAL</span>
-                  <span>HARDWARE</span>
-                  <span className="hero-title-mixed">
-                    <em>open-source</em> SOFTWARE.
-                  </span>
-                </h1>
-                <p className="hero-lede">
-                  Eugene Leung (eugmars825) designs physical hardware in SolidWorks and KeyShot and builds cross-platform desktop apps, Hong Kong transit and cinema PWAs, and developer tooling.
+          <div className="featured-stage">
+            <div className="f2-container featured-inner" data-hero-specimen>
+              <div className="featured-top-bar">
+                <p className="section-index tabular-nums" style={{ margin: 0 }}>
+                  01 / FEATURED WORKS
                 </p>
-                <div className="hero-cta-row">
-                  <a className="btn-primary" href="#industrial">Inspect Industrial Archive</a>
-                  <a className="btn-secondary" href="#directory">Browse All 21 Works</a>
-                </div>
+                <p className="hero-specimen-meta tabular-nums">
+                  {activeSpecimen.num} / 0{HERO_SPECIMENS.length} | {activeSpecimen.meta}
+                  {isStickyScroll ? " | SCROLL" : ""}
+                </p>
               </div>
 
-              <div className="hero-stage-col" data-hero-specimen>
-                <motion.div
-                  className="hero-media-float"
-                  style={{ y: heroMediaY, scale: heroMediaScale }}
+              <motion.div
+                className="featured-media-float"
+                style={{ y: featuredMediaY, scale: featuredMediaScale }}
+              >
+                <div
+                  className={`featured-media-canvas${activeSpecimen.id === "envy" ? " is-board" : ""}${activeSpecimen.width / activeSpecimen.height >= 1.8 ? " is-banner" : ""}`}
                 >
-                  <div
-                    className={`hero-media-canvas${activeSpecimen.width / activeSpecimen.height >= 1.8 ? " is-banner" : ""}`}
-                  >
-                    <motion.img
-                      key={activeSpecimen.id}
-                      src={activeSpecimen.src}
-                      alt={activeSpecimen.alt}
-                      width={activeSpecimen.width}
-                      height={activeSpecimen.height}
-                      fetchPriority={specimenIdx === 0 ? "high" : undefined}
-                      initial={{ opacity: 0.45, scale: 1.015 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.18, ease: easeOut }}
-                    />
-                  </div>
-                </motion.div>
-
-                <div className="hero-caption-bar">
-                  <div>
-                    <p className="hero-specimen-meta tabular-nums">
-                      {activeSpecimen.num} / 0{HERO_SPECIMENS.length} | {activeSpecimen.meta}
-                      {isStickyScroll ? " | SCROLL" : ""}
-                    </p>
-                    <p className="hero-specimen-title">{activeSpecimen.title}</p>
-                  </div>
-                  {activeSpecimen.kind === "industrial" && activeSpecimen.workId ? (
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      data-specimen-action
-                      onClick={(e) => openCaseStudy(activeSpecimen.workId!, e.currentTarget)}
-                    >
-                      Inspect Study
-                    </button>
-                  ) : (
-                    <a
-                      className="btn-secondary"
-                      data-specimen-action
-                      href={activeSpecimen.href}
-                    >
-                      Open Live Site
-                    </a>
-                  )}
-                </div>
-
-                <div className="hero-progress-wrap" aria-hidden="true">
-                  <motion.div
-                    className="hero-progress-bar"
-                    style={{
-                      scaleX: isStickyScroll
-                        ? heroProgress
-                        : (specimenIdx + 1) / HERO_SPECIMENS.length,
-                    }}
+                  <motion.img
+                    key={activeSpecimen.id}
+                    src={activeSpecimen.src}
+                    alt={activeSpecimen.alt}
+                    width={activeSpecimen.width}
+                    height={activeSpecimen.height}
+                    fetchPriority={specimenIdx === 0 ? "high" : undefined}
+                    initial={{ opacity: 0.45, scale: 1.015 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.18, ease: easeOut }}
                   />
                 </div>
+              </motion.div>
 
-                <div className="hero-specimen-rail" role="group" aria-label="Featured studio plates">
-                  {HERO_SPECIMENS.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="hero-specimen-btn"
-                      data-specimen-btn={item.id}
-                      aria-pressed={idx === specimenIdx}
-                      onClick={() => handleHeroSpecimen(idx)}
-                    >
-                      <span className="tabular-nums">{item.num}</span>
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
+              <div className="featured-caption-bar">
+                <div className="featured-caption-copy">
+                  <h2 className="featured-specimen-title">{activeSpecimen.title}</h2>
+                  <p className="featured-specimen-summary">{activeSpecimen.summary}</p>
                 </div>
+                {activeSpecimen.kind === "industrial" && activeSpecimen.workId ? (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    data-specimen-action
+                    onClick={(e) => openCaseStudy(activeSpecimen.workId!, e.currentTarget)}
+                  >
+                    Inspect Study
+                  </button>
+                ) : (
+                  <a
+                    className="btn-primary"
+                    data-specimen-action
+                    href={activeSpecimen.href}
+                  >
+                    Open Live Site
+                  </a>
+                )}
               </div>
-            </div>
 
-            <div className="f2-container">
-              <dl className="hero-spec-table tabular-nums">
-                <div className="hero-spec-cell">
-                  <dt>LIVE SITES</dt>
-                  <dd>16</dd>
-                </div>
-                <div className="hero-spec-cell">
-                  <dt>HARDWARE STUDIES</dt>
-                  <dd>05</dd>
-                </div>
-                <div className="hero-spec-cell">
-                  <dt>CAD CERT</dt>
-                  <dd>CSWA 2021</dd>
-                </div>
-                <div className="hero-spec-cell">
-                  <dt>TRAINING</dt>
-                  <dd>HKDI / BCU</dd>
-                </div>
-              </dl>
+              <div className="hero-progress-wrap" aria-hidden="true">
+                <motion.div
+                  className="hero-progress-bar"
+                  style={{
+                    scaleX: isStickyScroll
+                      ? featuredProgress
+                      : (specimenIdx + 1) / HERO_SPECIMENS.length,
+                  }}
+                />
+              </div>
+
+              <div className="hero-specimen-rail" role="group" aria-label="Featured studio plates">
+                {HERO_SPECIMENS.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="hero-specimen-btn"
+                    data-specimen-btn={item.id}
+                    aria-pressed={idx === specimenIdx}
+                    onClick={() => handleHeroSpecimen(idx)}
+                  >
+                    <span className="tabular-nums">{item.num}</span>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -958,7 +989,7 @@ export function App() {
             <div className="f2-container">
               <div className="vermilion-head">
                 <p className="vermilion-index tabular-nums">
-                  01A / HOW WORK GETS BUILT{isStickyScroll ? " | SCROLL" : ""}
+                  01B / HOW WORK GETS BUILT{isStickyScroll ? " | SCROLL" : ""}
                 </p>
                 <h2 className="vermilion-title">THREE WAYS THINGS GET BUILT</h2>
               </div>
@@ -1068,7 +1099,7 @@ export function App() {
           <div className="f2-container">
             <div className="section-header">
               <div>
-                <p className="section-index tabular-nums">01B / TOOLCHAIN &amp; MATERIALS</p>
+                <p className="section-index tabular-nums">01C / TOOLCHAIN &amp; MATERIALS</p>
                 <h2 className="section-title">Jump by stack or studio discipline</h2>
               </div>
               <p className="section-desc">
