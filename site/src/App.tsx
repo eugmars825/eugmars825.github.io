@@ -1,159 +1,371 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { HeroCanvas, OrbitalProject } from "./components/HeroCanvas";
-import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from "./components/Icons";
+import { HeroCanvas, OrbitalWork } from "./components/HeroCanvas";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  MenuIcon,
+  MoonIcon,
+  SunIcon,
+} from "./components/Icons";
+import {
+  CREDENTIALS,
+  EDUCATION,
+  EXPERIENCE,
+  INDUSTRIAL_WORKS,
+  IndustrialWork,
+  SKILL_GROUPS,
+  SOFTWARE_PROJECTS,
+} from "./data/portfolio";
 
 type Theme = "dark" | "light";
+type FilterId = "all" | "industrial" | "Desktop Apps" | "Web PWAs" | "CLI & Security" | "Antigravity Plugins";
+
 const spring = { type: "spring" as const, stiffness: 450, damping: 36, mass: 0.8 };
+const easeOut = [0.22, 1, 0.36, 1] as const;
 
-interface Project {
-  id: string;
-  name: string;
-  category: "Web PWAs" | "Desktop Apps" | "CLI & Security" | "Antigravity Plugins";
-  group: 0 | 1 | 2 | 3;
-  desc: string;
-  siteUrl: string;
-  repoUrl: string;
-  lang: string;
-  license: string;
-  featuredSpan?: 6 | 4;
-}
-
-const PROJECTS: Project[] = [
-  { id: "crossmac", name: "CrossMac", category: "Desktop Apps", group: 1, lang: "JavaScript", license: "MIT", featuredSpan: 6,
-    desc: "Run compatible macOS .dmg and .zip apps natively on Windows 10/11 inside isolated bottles with zero macOS VM, Linux VM, or WSL.",
-    siteUrl: "https://eugmars825.github.io/crossmac/", repoUrl: "https://github.com/eugmars825/crossmac" },
-  { id: "CamUP", name: "CamUP", category: "Desktop Apps", group: 1, lang: "Python", license: "MITNC-1.0", featuredSpan: 6,
-    desc: "Automatic Windows and macOS USB backup for Insta360 and DJI Action cameras to Google Drive, rclone clouds, and NAS.",
-    siteUrl: "https://eugmars825.github.io/CamUP/", repoUrl: "https://github.com/eugmars825/CamUP" },
-  { id: "transit-eta", name: "Transit ETA", category: "Web PWAs", group: 0, lang: "TypeScript", license: "MITNC-1.0", featuredSpan: 4,
-    desc: "Live bus, minibus, rail, tram, and ferry ETAs with a journey planner across Hong Kong and six more cities.",
-    siteUrl: "https://eugmars825.github.io/transit-eta/", repoUrl: "https://github.com/eugmars825/transit-eta" },
-  { id: "cinema-preview-hk", name: "Cinema Preview HK", category: "Web PWAs", group: 0, lang: "TypeScript", license: "MITNC-1.0", featuredSpan: 4,
-    desc: "3D cinema seat sightlines and trailer previews covering 51 Hong Kong venues and 267 houses.",
-    siteUrl: "https://eugmars825.github.io/cinema-preview-hk/", repoUrl: "https://github.com/eugmars825/cinema-preview-hk" },
-  { id: "STILL", name: "STILL", category: "Web PWAs", group: 0, lang: "TypeScript", license: "MITNC-1.0", featuredSpan: 4,
-    desc: "A calm midnight Y2K bedside sleep-audio console built as a Web PWA and Capacitor Android APK.",
-    siteUrl: "https://eugmars825.github.io/STILL/", repoUrl: "https://github.com/eugmars825/STILL" },
-  { id: "quota-watch-for-ai", name: "Quota Watch for AI", category: "Desktop Apps", group: 1, lang: "Rust", license: "MITNC-1.0",
-    desc: "Native Rust desktop AI quota monitor with 26 built-in provider profiles, offline log scanning, and a Windows 11 taskbar bar.",
-    siteUrl: "https://eugmars825.github.io/quota-watch-for-ai/", repoUrl: "https://github.com/eugmars825/quota-watch-for-ai" },
-  { id: "gemini-app-delegate-win", name: "gemini-app-delegate-win", category: "CLI & Security", group: 2, lang: "Python", license: "MITNC-1.0 / MIT",
-    desc: "Windows & macOS CLI, stdio MCP server, and Antigravity quota-fallback plugin driving the native Gemini desktop app.",
-    siteUrl: "https://eugmars825.github.io/gemini-app-delegate-win/", repoUrl: "https://github.com/eugmars825/gemini-app-delegate-win" },
-  { id: "anthropic-block", name: "Anthropic Block Kit", category: "CLI & Security", group: 2, lang: "Python", license: "MITNC-1.0",
-    desc: "robots.txt, meta tags, Cloudflare WAF expressions, and nftables rules generated weekly from published Anthropic network records.",
-    siteUrl: "https://eugmars825.github.io/anthropic-block/", repoUrl: "https://github.com/eugmars825/anthropic-block" },
-  { id: "agy-neon-crew", name: "NeonCrew", category: "Antigravity Plugins", group: 3, lang: "Python", license: "MITNC-1.0",
-    desc: "8-agent software delivery team coordinating research, design, code, review, QA, deploy prep, releases, and monitoring (/neon-crew).",
-    siteUrl: "https://eugmars825.github.io/agy-neon-crew/", repoUrl: "https://github.com/eugmars825/agy-neon-crew" },
-  { id: "agy-ux-designer", name: "UX Designer", category: "Antigravity Plugins", group: 3, lang: "PowerShell", license: "MITNC-1.0",
-    desc: "Skill and model-decision rule enforcing semantic 60-30-10 color hierarchy and 60fps micro-interaction craft (/ux-designer).",
-    siteUrl: "https://eugmars825.github.io/agy-ux-designer/", repoUrl: "https://github.com/eugmars825/agy-ux-designer" },
-  { id: "agy-design-systems", name: "Big Tech Design Systems", category: "Antigravity Plugins", group: 3, lang: "PowerShell", license: "MITNC-1.0",
-    desc: "Six official layout and spacing specifications (Apple HIG, Material 3, Fluent 2, Carbon, Atlassian, Ant Design) as /ds-* commands.",
-    siteUrl: "https://eugmars825.github.io/agy-design-systems/", repoUrl: "https://github.com/eugmars825/agy-design-systems" },
-  { id: "agy-motion-design-kit", name: "Motion Design Kit", category: "Antigravity Plugins", group: 3, lang: "PowerShell", license: "MITNC-1.0",
-    desc: "15 open-source motion design engines routed into 5 focused /md-* slash commands covering web, Canvas/SVG, video, and Blender 3D.",
-    siteUrl: "https://eugmars825.github.io/agy-motion-design-kit/", repoUrl: "https://github.com/eugmars825/agy-motion-design-kit" },
-  { id: "agy-ux-toolkit", name: "UX Toolkit", category: "Antigravity Plugins", group: 3, lang: "PowerShell", license: "MITNC-1.0",
-    desc: "10 verified 35mm cinema film-grade gradients (40 hex stops) and 10 production React UI primitives as 5 /ux-* commands.",
-    siteUrl: "https://eugmars825.github.io/agy-ux-toolkit/", repoUrl: "https://github.com/eugmars825/agy-ux-toolkit" },
+const FILTER_TABS: { id: FilterId; label: string; group: number | "all" }[] = [
+  { id: "all", label: "All (20)", group: "all" },
+  { id: "industrial", label: "Industrial (5)", group: 4 },
+  { id: "Desktop Apps", label: "Desktop (5)", group: 1 },
+  { id: "Web PWAs", label: "PWAs (3)", group: 0 },
+  { id: "CLI & Security", label: "CLI (2)", group: 2 },
+  { id: "Antigravity Plugins", label: "Plugins (5)", group: 3 },
 ];
 
-const CATEGORIES = [
-  { id: "all", label: "All (13)", group: "all" as const },
-  { id: "Web PWAs", label: "Web PWAs (3)", group: 0 as const },
-  { id: "Desktop Apps", label: "Desktop Apps (3)", group: 1 as const },
-  { id: "CLI & Security", label: "CLI & Security (2)", group: 2 as const },
-  { id: "Antigravity Plugins", label: "Plugins (5)", group: 3 as const },
+type IndexEntry =
+  | {
+      kind: "software";
+      id: string;
+      name: string;
+      category: string;
+      meta: string;
+      desc: string;
+      siteUrl: string;
+      repoUrl: string;
+      group: 0 | 1 | 2 | 3;
+    }
+  | {
+      kind: "industrial";
+      id: string;
+      name: string;
+      category: "industrial";
+      meta: string;
+      desc: string;
+      work: IndustrialWork;
+      group: 4;
+    };
+
+const ALL_ENTRIES: IndexEntry[] = [
+  ...INDUSTRIAL_WORKS.map<IndexEntry>((w) => ({
+    kind: "industrial",
+    id: w.id,
+    name: w.title,
+    category: "industrial",
+    meta: `Industrial Design | ${w.year} | ${w.context}`,
+    desc: w.summary,
+    work: w,
+    group: 4,
+  })),
+  ...SOFTWARE_PROJECTS.map<IndexEntry>((p) => ({
+    kind: "software",
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    meta: `${p.category} | ${p.lang} | ${p.license}`,
+    desc: p.desc,
+    siteUrl: p.siteUrl,
+    repoUrl: p.repoUrl,
+    group: p.group,
+  })),
 ];
 
-const ORBITAL_DATA: OrbitalProject[] = PROJECTS.map((p) => ({ id: p.id, group: p.group }));
+const ORBITAL_WORKS: OrbitalWork[] = ALL_ENTRIES.map((e) => ({ id: e.id, group: e.group }));
 
 export function App() {
-  const [theme, setTheme] = useState<Theme>(() => typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  const [theme, setTheme] = useState<Theme>(() =>
+    typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light"
+      ? "light"
+      : "dark"
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [catId, setCatId] = useState("all");
+  const [filterId, setFilterId] = useState<FilterId>("all");
   const [query, setQuery] = useState("");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLButtonElement>(null);
+  const [activeWorkId, setActiveWorkId] = useState<string | null>(null);
+  const [plateIdx, setPlateIdx] = useState(0);
+  const [imgLoadError, setImgLoadError] = useState(false);
 
-  useEffect(() => { document.documentElement.setAttribute("data-theme", theme); try { localStorage.setItem("hub-site-theme", theme); } catch {} }, [theme]);
-  useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && mobileOpen) { setMobileOpen(false); menuRef.current?.focus(); } }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [mobileOpen]);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const modalTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const modalCloseRef = useRef<HTMLButtonElement>(null);
 
-  const activeGroup = CATEGORIES.find((c) => c.id === catId)?.group ?? "all";
-  const featured = PROJECTS.filter((p) => p.featuredSpan);
+  const activeWork = activeWorkId
+    ? INDUSTRIAL_WORKS.find((w) => w.id === activeWorkId) ?? null
+    : null;
+  const activePlate = activeWork ? activeWork.plates[plateIdx] ?? activeWork.plates[0] : null;
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("hub-site-theme", theme);
+    } catch {}
+  }, [theme]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (activeWork) {
+          setActiveWorkId(null);
+          modalTriggerRef.current?.focus();
+        } else if (mobileOpen) {
+          setMobileOpen(false);
+          menuBtnRef.current?.focus();
+        }
+      } else if (activeWork && activeWork.plates.length > 1) {
+        if (e.key === "ArrowRight") {
+          setImgLoadError(false);
+          setPlateIdx((i) => (i + 1) % activeWork.plates.length);
+        } else if (e.key === "ArrowLeft") {
+          setImgLoadError(false);
+          setPlateIdx((i) => (i - 1 + activeWork.plates.length) % activeWork.plates.length);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeWork, mobileOpen]);
+
+  useEffect(() => {
+    if (activeWork) {
+      modalCloseRef.current?.focus();
+    }
+  }, [activeWork]);
+
+  const openCaseStudy = (id: string, triggerEl: HTMLButtonElement | null) => {
+    modalTriggerRef.current = triggerEl;
+    setPlateIdx(0);
+    setImgLoadError(false);
+    setActiveWorkId(id);
+  };
+
+  const closeCaseStudy = () => {
+    setActiveWorkId(null);
+    modalTriggerRef.current?.focus();
+  };
+
+  const activeGroup = FILTER_TABS.find((t) => t.id === filterId)?.group ?? "all";
+  const leadSoftware = SOFTWARE_PROJECTS.find((p) => p.flagshipRole === "lead")!;
+  const secondarySoftware = SOFTWARE_PROJECTS.filter((p) => p.flagshipRole === "secondary");
+  const pwaSoftware = SOFTWARE_PROJECTS.filter((p) => p.flagshipRole === "pwa");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return PROJECTS.filter((p) => {
-      if (catId !== "all" && p.category !== catId) return false;
+    return ALL_ENTRIES.filter((entry) => {
+      if (filterId !== "all" && entry.category !== filterId) return false;
       if (!q) return true;
-      return p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.lang.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      return (
+        entry.name.toLowerCase().includes(q) ||
+        entry.desc.toLowerCase().includes(q) ||
+        entry.meta.toLowerCase().includes(q)
+      );
     });
-  }, [catId, query]);
+  }, [filterId, query]);
 
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
       <header className="site-header">
         <div className="f2-container header-inner">
-          <a href="#top" className="brand-link"><span className="brand-index" aria-hidden="true" /><span>eugmars825</span></a>
+          <a href="#top" className="brand-link">
+            <span className="brand-mark" aria-hidden="true" />
+            <span className="brand-name">Eugene Leung</span>
+            <span className="brand-handle">/ eugmars825</span>
+          </a>
+
           <nav className="desktop-nav" aria-label="Primary navigation">
-            <a className="nav-link" href="#featured">Featured</a>
-            <a className="nav-link" href="#directory">All 13 Projects</a>
+            <a className="nav-link" href="#flagships">Software</a>
+            <a className="nav-link" href="#industrial">Industrial Design</a>
+            <a className="nav-link" href="#directory">Index (20)</a>
+            <a className="nav-link" href="#background">Background</a>
             <a className="nav-link" href="https://github.com/eugmars825">GitHub</a>
           </nav>
+
           <div className="header-actions">
-            <button type="button" className="ctrl-btn" data-theme-toggle aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} onClick={() => setTheme((t) => t === "dark" ? "light" : "dark")}>
-              {theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}<span className="theme-label">{theme === "dark" ? "Light" : "Dark"}</span>
+            <button
+              type="button"
+              className="ctrl-btn"
+              data-theme-toggle
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+            >
+              {theme === "dark" ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+              <span className="theme-label">{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
-            <button ref={menuRef} type="button" className="ctrl-btn mobile-menu-btn" data-mobile-menu aria-label="Toggle navigation menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen((o) => !o)}>
-              {mobileOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className="ctrl-btn mobile-menu-btn"
+              data-mobile-menu
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((o) => !o)}
+            >
+              {mobileOpen ? <CloseIcon size={19} /> : <MenuIcon size={19} />}
             </button>
           </div>
         </div>
-        <AnimatePresence>{mobileOpen && <motion.nav className="mobile-drawer" aria-label="Mobile navigation" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}><a href="#featured" onClick={() => setMobileOpen(false)}>Featured</a><a href="#directory" onClick={() => setMobileOpen(false)}>All 13 Projects</a><a href="https://github.com/eugmars825">GitHub</a></motion.nav>}</AnimatePresence>
+
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.nav
+              className="mobile-drawer"
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: easeOut }}
+            >
+              <a href="#flagships" onClick={() => setMobileOpen(false)}>Software Flagships</a>
+              <a href="#industrial" onClick={() => setMobileOpen(false)}>Industrial Design</a>
+              <a href="#directory" onClick={() => setMobileOpen(false)}>Complete Index (20)</a>
+              <a href="#background" onClick={() => setMobileOpen(false)}>Background</a>
+              <a href="https://github.com/eugmars825">GitHub</a>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <main id="main-content">
+        {/* Hero */}
         <section id="top" className="hero-section">
-          <div className="f2-container f2-grid-12">
+          <div className="f2-container hero-grid">
             <div className="hero-copy-col">
-              <h1 className="hero-title">Tools, desktop apps, and plugins built in the open</h1>
-              <p className="hero-lede">13 public projects by eugmars825, each paired with its own dedicated website: Hong Kong daily-life PWAs, Windows and macOS utilities, network exclusion kits, and Antigravity plugins.</p>
-              <div className="hero-facts tabular-nums"><span>3 Web PWAs</span><span>3 Desktop Apps</span><span>2 CLI / Security</span><span>5 Plugins</span></div>
+              <h1 className="hero-title">
+                Physical hardware and <em>open-source</em> software.
+              </h1>
+              <p className="hero-lede">
+                Eugene Leung (eugmars825) is a product designer and builder working between industrial CAD prototyping in SolidWorks and KeyShot and cross-platform desktop apps, Hong Kong web PWAs, and developer tooling.
+              </p>
+              <div className="hero-cta-row">
+                <a className="btn-primary" href="#industrial">Inspect Industrial Archive</a>
+                <a className="btn-secondary" href="#directory">Browse All 20 Works</a>
+              </div>
+              <div className="hero-specs tabular-nums">
+                <span>15 Live Open-Source Sites</span>
+                <span>5 Industrial Design Studies</span>
+                <span>CSWA 2021</span>
+                <span>HKDI / BCU</span>
+              </div>
             </div>
+
             <div className="hero-stage-col">
-              <HeroCanvas theme={theme} projects={ORBITAL_DATA} hoveredId={hoveredId} activeGroup={activeGroup} />
+              <HeroCanvas
+                theme={theme}
+                works={ORBITAL_WORKS}
+                hoveredId={hoveredId}
+                activeGroup={activeGroup}
+              />
             </div>
           </div>
         </section>
 
-        <section id="featured" className="band band-alt">
+        {/* 01 / Software Flagships */}
+        <section id="flagships" className="band band-recessed">
           <div className="f2-container">
-            <div className="section-head">
-              <h2 className="section-title">Featured Websites</h2>
-              <p className="section-desc">Desktop flagships and Hong Kong progressive web apps. Hover or focus any project to highlight its orbital node above.</p>
+            <div className="section-header">
+              <div>
+                <p className="section-index tabular-nums">01 / SOFTWARE FLAGSHIPS</p>
+                <h2 className="section-title">Shipped desktop tools &amp; web apps</h2>
+              </div>
+              <p className="section-desc">
+                Every software project runs on its own dedicated Cloudflare Pages domain with live demos, source code, and reproducible builds.
+              </p>
             </div>
-            <div className="flagship-grid">
-              {featured.map((p) => (
+
+            <article
+              className="lead-card"
+              onMouseEnter={() => setHoveredId(leadSoftware.id)}
+              onMouseLeave={() => setHoveredId(null)}
+            >
+              <div className="lead-media">
+                <img
+                  src={leadSoftware.previewSrc}
+                  alt={leadSoftware.previewAlt}
+                  width={leadSoftware.previewWidth}
+                  height={leadSoftware.previewHeight}
+                  fetchPriority="high"
+                />
+              </div>
+              <div className="lead-body">
+                <div>
+                  <p className="meta-line tabular-nums">
+                    {leadSoftware.category} | {leadSoftware.lang} | {leadSoftware.license}
+                  </p>
+                  <h3 className="lead-title">{leadSoftware.name}</h3>
+                  <p className="card-copy">{leadSoftware.desc}</p>
+                </div>
+                <div className="action-row">
+                  <a className="btn-primary" href={leadSoftware.siteUrl}>Open Live Site</a>
+                  <a className="btn-secondary" href={leadSoftware.repoUrl}>Source Code</a>
+                </div>
+              </div>
+            </article>
+
+            <div className="secondary-grid">
+              {secondarySoftware.map((p) => (
                 <article
                   key={p.id}
-                  className={`flag-card ${p.featuredSpan === 6 ? "flag-span-6" : "flag-span-4"}`}
+                  className="flagship-card"
                   onMouseEnter={() => setHoveredId(p.id)}
                   onMouseLeave={() => setHoveredId(null)}
-                  onFocus={() => setHoveredId(p.id)}
+                >
+                  <div className="flagship-card-media">
+                    <img
+                      src={p.previewSrc}
+                      alt={p.previewAlt}
+                      width={p.previewWidth}
+                      height={p.previewHeight}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="flagship-card-body">
+                    <div>
+                      <p className="meta-line tabular-nums">
+                        {p.category} | {p.lang} | {p.license}
+                      </p>
+                      <h3 className="flagship-card-title">{p.name}</h3>
+                      <p className="card-copy">{p.desc}</p>
+                    </div>
+                    <div className="action-row">
+                      <a className="btn-primary" href={p.siteUrl}>Open Live Site</a>
+                      <a className="btn-secondary" href={p.repoUrl}>Source Code</a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="pwa-strip">
+              {pwaSoftware.map((p) => (
+                <article
+                  key={p.id}
+                  className="pwa-item"
+                  onMouseEnter={() => setHoveredId(p.id)}
+                  onMouseLeave={() => setHoveredId(null)}
                 >
                   <div>
-                    <div className="flag-cat tabular-nums">{p.category} | {p.lang} | {p.license}</div>
-                    <h3 className="flag-title">{p.name}</h3>
-                    <p className="flag-desc">{p.desc}</p>
+                    <p className="meta-line tabular-nums">{p.category} | {p.lang}</p>
+                    <h3 className="pwa-title">{p.name}</h3>
+                    <p className="card-copy">{p.desc}</p>
                   </div>
-                  <div className="flag-links">
-                    <a className="btn-primary" href={p.siteUrl}>Open Site</a>
-                    <a className="btn-secondary" href={p.repoUrl}>Source</a>
+                  <div className="pwa-links">
+                    <a className="inline-link" href={p.siteUrl}>Open PWA</a>
+                    <a className="inline-link" href={p.repoUrl}>GitHub</a>
                   </div>
                 </article>
               ))}
@@ -161,49 +373,172 @@ export function App() {
           </div>
         </section>
 
-        <section id="directory" className="band">
+        {/* 02 / Industrial Design Archive */}
+        <section id="industrial" className="band">
           <div className="f2-container">
-            <div className="section-head">
-              <h2 className="section-title">Complete Directory (13 Public Projects)</h2>
-              <p className="section-desc">Every public repository includes a live GitHub Pages site linked directly below.</p>
+            <div className="section-header">
+              <div>
+                <p className="section-index tabular-nums">02 / INDUSTRIAL DESIGN ARCHIVE</p>
+                <h2 className="section-title">Hardware studies &amp; CAD plates</h2>
+              </div>
+              <p className="section-desc">
+                Selected product design projects from HKDI and Birmingham City University, modeled in SolidWorks and rendered in KeyShot. Open any plate to inspect specifications and gallery views.
+              </p>
             </div>
+
+            <div className="archive-grid">
+              {INDUSTRIAL_WORKS.map((work) => {
+                const lead = work.plates[0];
+                const isLead = work.layoutSpan === "lead";
+                return (
+                  <motion.article
+                    key={work.id}
+                    className={`plate-card${isLead ? " plate-card-lead" : ""}`}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.28, ease: easeOut }}
+                    onMouseEnter={() => setHoveredId(work.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                  >
+                    <button
+                      type="button"
+                      className="plate-trigger"
+                      data-open-case={work.id}
+                      aria-label={`Open case study for ${work.title}`}
+                      onClick={(e) => openCaseStudy(work.id, e.currentTarget)}
+                    >
+                      <img
+                        src={lead.src}
+                        alt={lead.alt}
+                        width={lead.width}
+                        height={lead.height}
+                        loading="lazy"
+                      />
+                    </button>
+                    <div className="plate-body">
+                      <div>
+                        <p className="meta-line tabular-nums">
+                          {work.index} | {work.year} | {work.context}
+                        </p>
+                        <h3 className="plate-title">{work.title}</h3>
+                        <p className="plate-subtitle">{work.subtitle}</p>
+                        <p className="card-copy">{work.summary}</p>
+                      </div>
+                      <div className="plate-meta-row">
+                        <span className="plate-count tabular-nums">
+                          {work.plates.length} {work.plates.length === 1 ? "plate" : "plates"}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={(e) => openCaseStudy(work.id, e.currentTarget)}
+                        >
+                          Inspect Study
+                        </button>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 03 / Complete 20-Work Index */}
+        <section id="directory" className="band band-recessed">
+          <div className="f2-container">
+            <div className="section-header">
+              <div>
+                <p className="section-index tabular-nums">03 / COMPLETE INDEX</p>
+                <h2 className="section-title">All 20 works in one ledger</h2>
+              </div>
+              <p className="section-desc">
+                Filter across industrial design studies, desktop apps, web PWAs, CLI security tools, and Antigravity plugins.
+              </p>
+            </div>
+
             <div className="filter-bar">
-              <div className="tab-track" role="tablist" aria-label="Project categories">
-                {CATEGORIES.map((c) => (
-                  <button key={c.id} type="button" role="tab" aria-selected={catId === c.id} className="tab-btn" onClick={() => setCatId(c.id)}>
-                    {catId === c.id && <motion.span layoutId="hub-cat-pill" className="tab-pill" transition={spring} />}
-                    <span className="tab-label">{c.label}</span>
+              <div className="tab-track" role="tablist" aria-label="Work disciplines">
+                {FILTER_TABS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={filterId === t.id}
+                    className="tab-btn"
+                    onClick={() => setFilterId(t.id)}
+                  >
+                    {filterId === t.id && (
+                      <motion.span layoutId="hub-filter-pill" className="tab-pill" transition={spring} />
+                    )}
+                    <span className="tab-label">{t.label}</span>
                   </button>
                 ))}
               </div>
-              <label htmlFor="hub-search" style={{ margin: 0 }}>
-                <span style={{ position: "absolute", left: "-9999px" }}>Search projects</span>
-                <input id="hub-search" type="search" className="search-input" placeholder="Search 13 projects..." value={query} onChange={(e) => setQuery(e.target.value)} />
-              </label>
+
+              <div className="search-field">
+                <label htmlFor="hub-search" className="search-label">
+                  Filter index
+                </label>
+                <input
+                  id="hub-search"
+                  type="search"
+                  className="search-input"
+                  placeholder="Title, material, language..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
             </div>
+
+            <p className="dir-count-line tabular-nums" aria-live="polite">
+              Showing {filtered.length} of {ALL_ENTRIES.length} works
+            </p>
 
             {filtered.length === 0 ? (
               <div className="empty-box" data-empty-state>
-                <span>No projects match "{query}".</span>
-                <button type="button" className="ctrl-btn" onClick={() => { setQuery(""); setCatId("all"); }}>Reset filters</button>
+                <p>No works match "{query}" in the selected discipline.</p>
+                <button
+                  type="button"
+                  className="ctrl-btn"
+                  onClick={() => {
+                    setQuery("");
+                    setFilterId("all");
+                  }}
+                >
+                  Reset filters
+                </button>
               </div>
             ) : (
               <div className="dir-list">
-                {filtered.map((p) => (
+                {filtered.map((entry) => (
                   <div
-                    key={p.id}
+                    key={entry.id}
                     className="dir-row"
-                    onMouseEnter={() => setHoveredId(p.id)}
+                    onMouseEnter={() => setHoveredId(entry.id)}
                     onMouseLeave={() => setHoveredId(null)}
                   >
                     <div>
-                      <div className="dir-title">{p.name}</div>
-                      <div className="dir-meta tabular-nums">{p.category} | {p.lang} | {p.license}</div>
+                      <div className="dir-title">{entry.name}</div>
+                      <div className="dir-meta tabular-nums">{entry.meta}</div>
                     </div>
-                    <div className="dir-desc">{p.desc}</div>
+                    <div className="dir-desc">{entry.desc}</div>
                     <div className="dir-actions">
-                      <a className="btn-primary" href={p.siteUrl}>Website</a>
-                      <a className="btn-secondary" href={p.repoUrl}>GitHub</a>
+                      {entry.kind === "industrial" ? (
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={(e) => openCaseStudy(entry.work.id, e.currentTarget)}
+                        >
+                          Inspect Study
+                        </button>
+                      ) : (
+                        <>
+                          <a className="btn-primary" href={entry.siteUrl}>Website</a>
+                          <a className="btn-secondary" href={entry.repoUrl}>GitHub</a>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -211,20 +546,221 @@ export function App() {
             )}
           </div>
         </section>
+
+        {/* 04 / Practice & Background */}
+        <section id="background" className="band band-tight">
+          <div className="f2-container">
+            <div className="section-header">
+              <div>
+                <p className="section-index tabular-nums">04 / PRACTICE &amp; BACKGROUND</p>
+                <h2 className="section-title">Experience, education &amp; craft</h2>
+              </div>
+              <p className="section-desc">
+                Public career summary spanning aviation operations, enterprise device support, industrial CAD modeling, and user-centered software tooling.
+              </p>
+            </div>
+
+            <div className="bg-grid">
+              <div>
+                <p className="bio-statement">
+                  Detail-oriented product designer working across physical fabrication, fleet device operations, and local-first software interfaces.
+                </p>
+                <div className="skill-list">
+                  {SKILL_GROUPS.map((sg) => (
+                    <div key={sg.label} className="skill-row">
+                      <p className="skill-label">{sg.label}</p>
+                      <p className="skill-items">{sg.items}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="timeline-heading">WORK EXPERIENCE</p>
+                <div className="exp-list">
+                  {EXPERIENCE.map((item) => (
+                    <div key={`${item.org}-${item.period}`} className="exp-row">
+                      <div className="exp-top">
+                        <div>
+                          <span className="exp-role">{item.role}</span>{" "}
+                          <span className="exp-org">/ {item.org}</span>
+                        </div>
+                        <span className="exp-period tabular-nums">{item.period}</span>
+                      </div>
+                      <ul className="exp-points">
+                        {item.points.map((pt) => (
+                          <li key={pt}>{pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="timeline-heading">EDUCATION</p>
+                <div className="edu-list">
+                  {EDUCATION.map((ed) => (
+                    <div key={ed.degree} className="edu-row">
+                      <div>
+                        <div className="edu-degree">{ed.degree}</div>
+                        <div className="edu-school">{ed.school}</div>
+                      </div>
+                      <span className="exp-period tabular-nums">{ed.period}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="timeline-heading">CREDENTIALS</p>
+                <ul className="cred-list">
+                  {CREDENTIALS.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="site-footer">
         <div className="f2-container footer-inner">
           <div>
-            Source on <a className="inline-link" href="https://github.com/eugmars825">GitHub</a>. Most projects are licensed under{" "}
-            <a className="inline-link" href="https://github.com/the-shop/mitnc">MITNC-1.0</a> (CrossMac is MIT; see each repo for exact license terms).
+            Eugene Leung (eugmars825). Open-source projects on{" "}
+            <a className="inline-link" href="https://github.com/eugmars825">GitHub</a> under{" "}
+            <a className="inline-link" href="https://github.com/the-shop/mitnc">MITNC-1.0</a>{" "}
+            (CrossMac is MIT).
           </div>
           <div className="footer-links">
             <a className="inline-link" href="/robots.txt">robots.txt</a>
             <a className="inline-link" href="https://github.com/eugmars825">Profile</a>
+            <a className="inline-link" href="#top">Back to top</a>
           </div>
         </div>
       </footer>
+
+      {/* Case-Study Lightbox Dialog */}
+      <AnimatePresence>
+        {activeWork && activePlate && (
+          <motion.div
+            className="modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="case-modal-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={closeCaseStudy}
+          >
+            <motion.div
+              className="modal-panel"
+              initial={{ opacity: 0, y: 12, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.99 }}
+              transition={spring}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="modal-bar">
+                <p className="modal-bar-title tabular-nums">
+                  {activeWork.index} / {activeWork.title} ({plateIdx + 1} of {activeWork.plates.length})
+                </p>
+                <button
+                  ref={modalCloseRef}
+                  type="button"
+                  className="ctrl-btn"
+                  data-modal-close
+                  aria-label="Close case study dialog"
+                  onClick={closeCaseStudy}
+                >
+                  <CloseIcon size={18} />
+                  <span>Close</span>
+                </button>
+              </div>
+
+              <div className="modal-content">
+                <div className="modal-gallery">
+                  <div className="modal-img-wrap">
+                    {imgLoadError ? (
+                      <div className="modal-img-error">
+                        Unable to load plate image. Use Next/Previous or close and retry.
+                      </div>
+                    ) : (
+                      <img
+                        key={activePlate.src}
+                        src={activePlate.src}
+                        alt={activePlate.alt}
+                        width={activePlate.width}
+                        height={activePlate.height}
+                        onError={() => setImgLoadError(true)}
+                      />
+                    )}
+                  </div>
+                  <div className="modal-gallery-bar">
+                    <p className="modal-caption">{activePlate.caption}</p>
+                    {activeWork.plates.length > 1 && (
+                      <div className="modal-nav-group">
+                        <button
+                          type="button"
+                          className="ctrl-btn"
+                          data-plate-prev
+                          aria-label="Previous plate"
+                          onClick={() => {
+                            setImgLoadError(false);
+                            setPlateIdx((i) => (i - 1 + activeWork.plates.length) % activeWork.plates.length);
+                          }}
+                        >
+                          <ChevronLeftIcon size={16} />
+                          <span>Prev</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="ctrl-btn"
+                          data-plate-next
+                          aria-label="Next plate"
+                          onClick={() => {
+                            setImgLoadError(false);
+                            setPlateIdx((i) => (i + 1) % activeWork.plates.length);
+                          }}
+                        >
+                          <span>Next</span>
+                          <ChevronRightIcon size={16} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="modal-specs">
+                  <h2 id="case-modal-title" className="modal-project-title">
+                    {activeWork.title}
+                  </h2>
+                  <p className="card-copy">{activeWork.brief}</p>
+
+                  <dl className="modal-spec-dl">
+                    <div className="modal-spec-row">
+                      <dt>Year &amp; Context</dt>
+                      <dd className="tabular-nums">{activeWork.year} | {activeWork.context}</dd>
+                    </div>
+                    <div className="modal-spec-row">
+                      <dt>Materials &amp; Finish</dt>
+                      <dd>{activeWork.materials}</dd>
+                    </div>
+                    <div className="modal-spec-row">
+                      <dt>Key Envelope / Specs</dt>
+                      <dd>{activeWork.dimensions}</dd>
+                    </div>
+                  </dl>
+
+                  <ul className="modal-highlights">
+                    {activeWork.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

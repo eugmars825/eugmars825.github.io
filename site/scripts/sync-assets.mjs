@@ -1,8 +1,32 @@
-import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(root, "..");
 const outDir = path.join(root, "public");
-fs.mkdirSync(outDir, { recursive: true });
-const srcRobots = path.join(root, "..", "robots.txt");
-if (!fs.existsSync(srcRobots)) throw new Error("Missing root robots.txt");
+const mediaDir = path.join(outDir, "media");
+
+fs.rmSync(outDir, { recursive: true, force: true });
+fs.mkdirSync(mediaDir, { recursive: true });
+
+const srcRobots = path.join(repoRoot, "robots.txt");
+if (!fs.existsSync(srcRobots)) throw new Error(`Missing root robots.txt: ${srcRobots}`);
 fs.copyFileSync(srcRobots, path.join(outDir, "robots.txt"));
-console.log("Copied root robots.txt into site/public/robots.txt");
+
+function copyDir(src, dst) {
+  if (!fs.existsSync(src)) throw new Error(`Missing asset directory: ${src}`);
+  fs.mkdirSync(dst, { recursive: true });
+  let count = 0;
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.isFile()) {
+      fs.copyFileSync(path.join(src, entry.name), path.join(dst, entry.name));
+      count++;
+    }
+  }
+  return count;
+}
+
+const portCount = copyDir(path.join(repoRoot, "assets", "portfolio"), path.join(mediaDir, "portfolio"));
+const flagCount = copyDir(path.join(repoRoot, "assets", "flagships"), path.join(mediaDir, "flagships"));
+console.log(`Synced robots.txt, ${portCount} portfolio renders, and ${flagCount} flagship previews.`);

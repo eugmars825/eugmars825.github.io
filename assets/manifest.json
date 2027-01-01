@@ -1,0 +1,98 @@
+{
+  "portfolio": {
+    "envy-hero.webp": {
+      "page": 4,
+      "source": "I8.jpg",
+      "width": 1191,
+      "height": 842,
+      "bytes": 52870
+    },
+    "envy-drawing.webp": {
+      "page": 18,
+      "source": "I165.png",
+      "width": 1191,
+      "height": 842,
+      "bytes": 37046
+    },
+    "envy-studio.webp": {
+      "page": 27,
+      "source": "I184.jpg",
+      "width": 677,
+      "height": 536,
+      "bytes": 19108
+    },
+    "envy-ui.webp": {
+      "page": 36,
+      "source": "I235.jp2",
+      "width": 1172,
+      "height": 654,
+      "bytes": 46444
+    },
+    "trailer-hero.webp": {
+      "page": 40,
+      "source": "I242.jpg",
+      "width": 1191,
+      "height": 671,
+      "bytes": 203004
+    },
+    "trailer-detail.webp": {
+      "page": 43,
+      "source": "I262.jpg",
+      "width": 823,
+      "height": 578,
+      "bytes": 60332
+    },
+    "spacebin-hero.webp": {
+      "page": 47,
+      "source": "I283.jpg",
+      "width": 1191,
+      "height": 842,
+      "bytes": 72338
+    },
+    "spacebin-app.webp": {
+      "page": 48,
+      "source": "I284.jpg",
+      "width": 1191,
+      "height": 842,
+      "bytes": 72392
+    },
+    "shower-hero.webp": {
+      "page": 58,
+      "source": "I312.jpg",
+      "width": 1190,
+      "height": 842,
+      "bytes": 62602
+    },
+    "shower-detail.webp": {
+      "page": 59,
+      "source": "I313.jpg",
+      "width": 1190,
+      "height": 842,
+      "bytes": 50664
+    },
+    "spacev-hero.webp": {
+      "page": 62,
+      "source": "I324.jpg",
+      "width": 1191,
+      "height": 839,
+      "bytes": 88522
+    }
+  },
+  "flagships": {
+    "vela-preview.webp": {
+      "width": 1280,
+      "height": 640,
+      "bytes": 38276
+    },
+    "crossmac-preview.webp": {
+      "width": 1280,
+      "height": 640,
+      "bytes": 52766
+    },
+    "camup-preview.webp": {
+      "width": 1280,
+      "height": 640,
+      "bytes": 44648
+    }
+  }
+}
