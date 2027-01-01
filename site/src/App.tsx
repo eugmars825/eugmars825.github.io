@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimatePresence,
   MotionConfig,
@@ -9,15 +9,15 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  ArrowRightIcon,
+  ArrowUpIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
-  MenuIcon,
   MinusIcon,
-  MoonIcon,
   PlusIcon,
-  SunIcon,
 } from "./components/Icons";
+import { LusionHeroCanvas, LusionPortalCanvas, WaveCanvas } from "./components/LusionWebGL";
 import {
   CRAFT_ACCORDION,
   CREDENTIALS,
@@ -27,33 +27,18 @@ import {
   FilterCategoryId,
   INDUSTRIAL_WORKS,
   IndustrialWork,
-  REEL_ACTS,
   SKILL_GROUPS,
   SOFTWARE_PROJECTS,
   SPEC_PILLS,
   SpecPillItem,
 } from "./data/portfolio";
 
-type Theme = "dark" | "light";
+type Theme = "light" | "dark";
 
-const spring = { type: "spring" as const, stiffness: 450, damping: 36, mass: 0.8 };
+const spring = { type: "spring" as const, stiffness: 440, damping: 36, mass: 0.8 };
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
-interface HeroBgSlide {
-  id: string;
-  label: string;
-  src: string;
-}
-
-const HERO_BG_SLIDES: HeroBgSlide[] = [
-  { id: "bg-trailer", label: "Bike Trailer", src: "./media/portfolio/trailer-hero.webp" },
-  { id: "bg-spacev", label: "LEGO Space V", src: "./media/portfolio/spacev-hero.webp" },
-  { id: "bg-envy-studio", label: "Envy Studio", src: "./media/portfolio/envy-studio.webp" },
-  { id: "bg-trailer-model", label: "Scale Model", src: "./media/portfolio/trailer-detail.webp" },
-  { id: "bg-cad", label: "Control Drawing", src: "./media/portfolio/envy-drawing.webp" },
-];
-
-interface HeroSpecimen {
+interface ShowcaseSpecimen {
   id: string;
   num: string;
   label: string;
@@ -69,14 +54,14 @@ interface HeroSpecimen {
   href?: string;
 }
 
-const HERO_SPECIMENS: HeroSpecimen[] = [
+const SHOWCASE_SPECIMENS: ShowcaseSpecimen[] = [
   {
     id: "trailer",
     num: "01",
     label: "Bike Trailer",
     title: "Various Bike Trailer",
     summary: "40 L waterproof cycle-camping trailer with sub-10-second hitch and fold-out table.",
-    meta: "Industrial Design | 2022 | BCU",
+    meta: "INDUSTRIAL DESIGN · 2022 · BCU",
     src: "./media/portfolio/trailer-hero.webp",
     alt: "KeyShot render of four colorway editions of the Various bike camping trailer on a forest trail",
     width: 1191,
@@ -90,7 +75,7 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     label: "Envy V2",
     title: "Envy V2",
     summary: "360-degree clamshell mobile controller engineered for transit commuters with secondary screen.",
-    meta: "Industrial Design | 2021 | HKDI",
+    meta: "INDUSTRIAL DESIGN · 2021 · HKDI",
     src: "./media/portfolio/envy-hero.webp",
     alt: "Envy V2 mobile gaming controller case hero board showing matte black clamshell render and transit commuter sketches",
     width: 1191,
@@ -104,7 +89,7 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     label: "CrossMac",
     title: "CrossMac",
     summary: "Run Mac .dmg apps on Windows 10/11 with Zero-VM native bottles and optional 1-click macOS engine.",
-    meta: "Desktop App | C++ | Live Site",
+    meta: "DESKTOP APP · C++ · LIVE SITE",
     src: "./media/flagships/crossmac-preview.webp",
     alt: "CrossMac Windows 11 desktop banner showing Mode 1 Zero-VM native bottles and Mode 2 built-in macOS engine",
     width: 1280,
@@ -118,7 +103,7 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     label: "Vela Browser",
     title: "Vela Browser",
     summary: "Low-RAM Arc-style browser with live Chrome Core and Gecko switching and Dust Slant UI.",
-    meta: "Desktop App | Rust | Live Site",
+    meta: "DESKTOP APP · RUST · LIVE SITE",
     src: "./media/flagships/vela-preview.webp",
     alt: "Vela Browser promo banner showing Dust Slant UI and live Chrome Core and Gecko switching",
     width: 1280,
@@ -128,85 +113,109 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
   },
 ];
 
-interface DrawerLink {
-  label: string;
-  href: string;
-  index: string;
-  previewSrc: string;
-  previewAlt: string;
-  previewMeta: string;
+interface FeaturedGridCard {
+  id: string;
+  tags: string;
+  title: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  kind: "industrial" | "software";
+  workId?: string;
+  href?: string;
 }
 
-const DRAWER_LINKS: DrawerLink[] = [
+const FEATURED_CARDS: FeaturedGridCard[] = [
   {
-    label: "FEATURED",
-    href: "#featured",
-    index: "01",
-    previewSrc: "./media/portfolio/trailer-hero.webp",
-    previewAlt: "Four colorway editions of Various bike trailer on a forest trail",
-    previewMeta: "4 Full-Page Studio Plates",
+    id: "vela-browser",
+    tags: "DESKTOP APP · RUST · LIVE SITE",
+    title: "Vela Browser",
+    src: "./media/flagships/vela-preview.webp",
+    alt: "Vela Browser promo banner showing Dust Slant UI and live Chrome Core and Gecko switching",
+    width: 1280,
+    height: 640,
+    kind: "software",
+    href: "https://velabrowser.pages.dev/",
   },
   {
-    label: "SHOWCASE",
-    href: "#showcase",
-    index: "02",
-    previewSrc: "./media/portfolio/envy-drawing.webp",
-    previewAlt: "SolidWorks orthographic drawing of Envy V2 controller case",
-    previewMeta: "Envy V2 Control Drawing | Act 01",
+    id: "crossmac",
+    tags: "DESKTOP APP · C++ · MIT",
+    title: "CrossMac",
+    src: "./media/flagships/crossmac-preview.webp",
+    alt: "CrossMac Windows 11 desktop banner showing Zero-VM native bottles and built-in macOS engine",
+    width: 1280,
+    height: 640,
+    kind: "software",
+    href: "https://crossmac.pages.dev/",
   },
   {
-    label: "CRAFT",
-    href: "#craft",
-    index: "03",
-    previewSrc: "./media/portfolio/trailer-detail.webp",
-    previewAlt: "Physical scale model of Various bike trailer on a studio desk",
-    previewMeta: "Hardware, Desktop & Systems",
+    id: "envy-v2",
+    tags: "INDUSTRIAL DESIGN · 2021 · HKDI",
+    title: "Envy V2",
+    src: "./media/portfolio/envy-hero.webp",
+    alt: "Envy V2 mobile gaming controller presentation board",
+    width: 1191,
+    height: 842,
+    kind: "industrial",
+    workId: "envy-v2",
   },
   {
-    label: "SOFTWARE",
-    href: "#flagships",
-    index: "04",
-    previewSrc: "./media/flagships/vela-preview.webp",
-    previewAlt: "Vela Browser desktop promo preview",
-    previewMeta: "16 Live Open-Source Sites",
+    id: "camup",
+    tags: "DESKTOP APP · PYTHON · LIVE SITE",
+    title: "CamUP",
+    src: "./media/flagships/camup-preview.webp",
+    alt: "CamUP v0.4.0 desktop backup console banner showing automatic USB camera ingest and cloud fan-out",
+    width: 1280,
+    height: 640,
+    kind: "software",
+    href: "https://camup-app.pages.dev/",
   },
   {
-    label: "INDUSTRIAL",
-    href: "#industrial",
-    index: "05",
-    previewSrc: "./media/portfolio/envy-hero.webp",
-    previewAlt: "Envy V2 mobile gaming controller presentation board",
-    previewMeta: "5 CAD & Product Design Studies",
+    id: "bike-trailer",
+    tags: "INDUSTRIAL DESIGN · 2022 · BCU",
+    title: "Various Bike Trailer",
+    src: "./media/portfolio/trailer-hero.webp",
+    alt: "Four colorway editions of the Various bike camping trailer on a forest trail",
+    width: 1191,
+    height: 671,
+    kind: "industrial",
+    workId: "bike-trailer",
   },
   {
-    label: "INDEX (21)",
-    href: "#directory",
-    index: "06",
-    previewSrc: "./media/directory-mono-cover.webp",
-    previewAlt: "Two-ink editorial print cover for the Complete 21-Work Index",
-    previewMeta: "Filterable Ledger | 2019-2026",
+    id: "space-bin",
+    tags: "IOT SYSTEMS · 2020 · 4-ZONE",
+    title: "Space Bin",
+    src: "./media/portfolio/spacebin-hero.webp",
+    alt: "Space Bin concept presentation board showing four-compartment recycling bin",
+    width: 1191,
+    height: 842,
+    kind: "industrial",
+    workId: "space-bin",
   },
   {
-    label: "BACKGROUND",
-    href: "#background",
-    index: "07",
-    previewSrc: "./media/portfolio/spacev-hero.webp",
-    previewAlt: "KeyShot render of LEGO Space V rover on coastal sand",
-    previewMeta: "Experience, HKDI & BCU",
+    id: "seat-shower",
+    tags: "PRODUCT DESIGN · 2019 · FINALIST",
+    title: "Seat Shower",
+    src: "./media/portfolio/shower-hero.webp",
+    alt: "Seat Shower bathroom integration study with 5-liter flow limiter and OLED timer",
+    width: 1190,
+    height: 842,
+    kind: "industrial",
+    workId: "seat-shower",
+  },
+  {
+    id: "space-v",
+    tags: "SOLIDWORKS · KEYSHOT · CSWA",
+    title: "LEGO Space V (79130)",
+    src: "./media/portfolio/spacev-hero.webp",
+    alt: "KeyShot render of red and dark grey LEGO Space V Mars rover on coastal sand at sunset",
+    width: 1191,
+    height: 839,
+    kind: "industrial",
+    workId: "space-v",
   },
 ];
-
-const PAGE_SECTIONS = [
-  { id: "top", num: "01", label: "Hero" },
-  { id: "featured", num: "02", label: "Featured" },
-  { id: "showcase", num: "03", label: "Showcase" },
-  { id: "craft", num: "04", label: "Craft" },
-  { id: "toolkit", num: "05", label: "Toolchain" },
-  { id: "flagships", num: "06", label: "Software" },
-  { id: "industrial", num: "07", label: "Industrial" },
-  { id: "directory", num: "08", label: "Index (21)" },
-  { id: "background", num: "09", label: "Background" },
-] as const;
 
 const FILTER_TABS: { id: FilterCategoryId; label: string }[] = [
   { id: "all", label: "All (21)" },
@@ -214,6 +223,13 @@ const FILTER_TABS: { id: FilterCategoryId; label: string }[] = [
   { id: "Desktop Apps", label: "Desktop (5)" },
   { id: "Web PWAs", label: "PWAs (3)" },
   { id: "CLI & Security", label: "CLI (2)" },
+  { id: "Antigravity Plugins", label: "Plugins (6)" },
+];
+
+const QUICK_FILTERS: { id: FilterCategoryId; label: string }[] = [
+  { id: "industrial", label: "Industrial (5)" },
+  { id: "Desktop Apps", label: "Desktop (5)" },
+  { id: "Web PWAs", label: "PWAs (3)" },
   { id: "Antigravity Plugins", label: "Plugins (6)" },
 ];
 
@@ -264,143 +280,100 @@ const ALL_ENTRIES: IndexEntry[] = [
   })),
 ];
 
+function CrosshairRow({ count = 5, className = "" }: { count?: number; className?: string }) {
+  return (
+    <div className={`crosshair-row${className ? ` ${className}` : ""}`} aria-hidden="true">
+      {Array.from({ length: count }).map((_, i) => (
+        <span key={i} className="crosshair-mark">+</span>
+      ))}
+    </div>
+  );
+}
+
 export function App() {
   const shouldReduceMotion = useReducedMotion();
+  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [loadPct, setLoadPct] = useState(0);
   const [theme, setTheme] = useState<Theme>(() =>
-    typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light"
-      ? "light"
-      : "dark"
+    typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark"
+      ? "dark"
+      : "light"
   );
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerPreviewIdx, setDrawerPreviewIdx] = useState(0);
-  const [bgSlideIdx, setBgSlideIdx] = useState(0);
-  const [bgPaused, setBgPaused] = useState(false);
+  const [headerOnDark, setHeaderOnDark] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [specimenIdx, setSpecimenIdx] = useState(0);
+  const [expandedCraftId, setExpandedCraftId] = useState<CraftAccordionItem["id"]>("hardware");
+  const [journeyProg, setJourneyProg] = useState(0);
+  const [isStickyScroll, setIsStickyScroll] = useState(false);
   const [filterId, setFilterId] = useState<FilterCategoryId>("all");
   const [query, setQuery] = useState("");
+  const [footerQuery, setFooterQuery] = useState("");
   const [activePillLabel, setActivePillLabel] = useState<string | null>(null);
-  const [specimenIdx, setSpecimenIdx] = useState(0);
-  const [activeAct, setActiveAct] = useState(0);
-  const [isStickyScroll, setIsStickyScroll] = useState(false);
-  const [activeSectionId, setActiveSectionId] = useState<string>("top");
-  const [expandedCraftId, setExpandedCraftId] = useState<CraftAccordionItem["id"]>("hardware");
   const [activeWorkId, setActiveWorkId] = useState<string | null>(null);
   const [plateIdx, setPlateIdx] = useState(0);
   const [imgLoadError, setImgLoadError] = useState(false);
 
   const menuBtnRef = useRef<HTMLButtonElement>(null);
-  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const reelRef = useRef<HTMLElement>(null);
+  const journeyRef = useRef<HTMLElement>(null);
+  const directoryRef = useRef<HTMLElement>(null);
   const modalTriggerRef = useRef<HTMLButtonElement | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const modalImgWrapRef = useRef<HTMLDivElement>(null);
   const wheelLockRef = useRef(0);
-  const featuredRef = useRef<HTMLElement>(null);
-  const reelRef = useRef<HTMLElement>(null);
-  const craftRef = useRef<HTMLElement>(null);
-  const toolkitRef = useRef<HTMLElement>(null);
-  const directoryRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress: pageScrollProgress } = useScroll();
-
-  const { scrollYProgress: featuredProgress } = useScroll({
-    target: featuredRef,
-    offset: ["start 68px", "end end"],
-  });
-  const featuredMediaY = useTransform(featuredProgress, [0, 1], shouldReduceMotion ? [0, 0] : [10, -10]);
-  const featuredMediaScale = useTransform(featuredProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.015]);
+  const scrollThumbScale = useTransform(pageScrollProgress, [0, 1], [0.06, 1]);
 
   const { scrollYProgress: reelProgress } = useScroll({
     target: reelRef,
-    offset: ["start 68px", "end end"],
+    offset: ["start 80px", "end end"],
   });
-  const reelPlateAY = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [20, -28]);
-  const reelPlateBY = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [42, -46]);
-  const reelPlateARotate = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-1.8, 0.8]);
-  const reelPlateBRotate = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [2.4, -1.6]);
 
-  const { scrollYProgress: craftProgress } = useScroll({
-    target: craftRef,
-    offset: ["start 68px", "end end"],
+  const { scrollYProgress: journeyProgress } = useScroll({
+    target: journeyRef,
+    offset: ["start 80px", "end end"],
   });
-  const craftVisualY = useTransform(craftProgress, [0, 1], shouldReduceMotion ? [0, 0] : [16, -16]);
-  const craftVisualRotate = useTransform(craftProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-2.6, 1.4]);
+  const craftVisualRotate = useTransform(journeyProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-2.2, 1.4]);
+  const craftVisualY = useTransform(journeyProgress, [0, 1], shouldReduceMotion ? [0, 0] : [14, -14]);
 
-  const { scrollYProgress: toolkitProgress } = useScroll({
-    target: toolkitRef,
-    offset: ["start end", "end start"],
-  });
-  const pillDriftEven = useTransform(toolkitProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-12, 12]);
-  const pillDriftOdd = useTransform(toolkitProgress, [0, 1], shouldReduceMotion ? [0, 0] : [12, -12]);
-
-  useMotionValueEvent(featuredProgress, "change", (latest) => {
+  useMotionValueEvent(reelProgress, "change", (latest) => {
     if (!isStickyScroll) return;
     const nextIdx = latest < 0.17 ? 0 : latest < 0.5 ? 1 : latest < 0.83 ? 2 : 3;
     if (nextIdx !== specimenIdx) setSpecimenIdx(nextIdx);
   });
 
-  useMotionValueEvent(reelProgress, "change", (latest) => {
-    if (!isStickyScroll) return;
-    const nextAct = latest < 0.25 ? 0 : latest < 0.75 ? 1 : 2;
-    if (nextAct !== activeAct) setActiveAct(nextAct);
-  });
-
-  useMotionValueEvent(craftProgress, "change", (latest) => {
+  useMotionValueEvent(journeyProgress, "change", (latest) => {
+    setJourneyProg(latest);
     if (!isStickyScroll) return;
     const nextId: CraftAccordionItem["id"] =
       latest < 0.25 ? "hardware" : latest < 0.75 ? "desktop" : "systems";
     if (nextId !== expandedCraftId) setExpandedCraftId(nextId);
   });
 
+  // Fast Lusion preloader (skipped instantly under prefers-reduced-motion)
   useEffect(() => {
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return undefined;
-    const els = PAGE_SECTIONS.map((s) => document.getElementById(s.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (els.length === 0) return undefined;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSectionId(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: "-42% 0px -42% 0px", threshold: 0 }
-    );
-    for (const el of els) obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 700px)");
-    const update = () => setIsStickyScroll(mq.matches && !shouldReduceMotion);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    if (shouldReduceMotion) {
+      setLoadPct(100);
+      setPreloaderDone(true);
+      return undefined;
+    }
+    const start = performance.now();
+    const duration = 420;
+    let raf = 0;
+    const step = (ts: number) => {
+      const p = Math.min(1, (ts - start) / duration);
+      setLoadPct(Math.round(p * 100));
+      if (p < 1) {
+        raf = window.requestAnimationFrame(step);
+      } else {
+        window.setTimeout(() => setPreloaderDone(true), 120);
+      }
+    };
+    raf = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(raf);
   }, [shouldReduceMotion]);
-
-  useEffect(() => {
-    if (bgPaused || shouldReduceMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setBgSlideIdx((i) => (i + 1) % HERO_BG_SLIDES.length);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, [bgPaused, shouldReduceMotion]);
-
-  const activeBgSlide = HERO_BG_SLIDES[bgSlideIdx] ?? HERO_BG_SLIDES[0];
-  const activeSpecimen = HERO_SPECIMENS[specimenIdx] ?? HERO_SPECIMENS[0];
-  const currentAct = REEL_ACTS[activeAct] ?? REEL_ACTS[0];
-  const activeCraftIdx = Math.max(
-    0,
-    CRAFT_ACCORDION.findIndex((item) => item.id === expandedCraftId)
-  );
-  const activeCraftItem = CRAFT_ACCORDION[activeCraftIdx] ?? CRAFT_ACCORDION[0];
-  const activeDrawerLink = DRAWER_LINKS[drawerPreviewIdx] ?? DRAWER_LINKS[0];
-
-  const activeWork = activeWorkId
-    ? INDUSTRIAL_WORKS.find((w) => w.id === activeWorkId) ?? null
-    : null;
-  const activePlate = activeWork ? activeWork.plates[plateIdx] ?? activeWork.plates[0] : null;
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -410,20 +383,54 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 700px)");
+    const update = () => setIsStickyScroll(mq.matches && !shouldReduceMotion);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [shouldReduceMotion]);
+
+  // Auto-invert fixed header when over dark polarity bands (#journey, #end-section, #bottom-bar)
+  useEffect(() => {
+    const checkHeaderBg = () => {
+      const darkIds = ["journey", "end-section", "bottom-bar"];
+      let overDark = false;
+      for (const id of darkIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= 76 && r.bottom >= 20) {
+          overDark = true;
+          break;
+        }
+      }
+      setHeaderOnDark(overDark);
+    };
+    checkHeaderBg();
+    window.addEventListener("scroll", checkHeaderBg, { passive: true });
+    window.addEventListener("resize", checkHeaderBg, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkHeaderBg);
+      window.removeEventListener("resize", checkHeaderBg);
+    };
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (activeWork) {
+        if (activeWorkId) {
           setActiveWorkId(null);
           modalTriggerRef.current?.focus();
-        } else if (drawerOpen) {
-          setDrawerOpen(false);
+        } else if (menuOpen) {
+          setMenuOpen(false);
           menuBtnRef.current?.focus();
         }
-      } else if (activeWork && activeWork.plates.length > 1) {
-        if (e.key === "ArrowRight") {
+      } else if (activeWork) {
+        if (e.key === "ArrowRight" && activeWork.plates.length > 1) {
           setImgLoadError(false);
           setPlateIdx((i) => (i + 1) % activeWork.plates.length);
-        } else if (e.key === "ArrowLeft") {
+        } else if (e.key === "ArrowLeft" && activeWork.plates.length > 1) {
           setImgLoadError(false);
           setPlateIdx((i) => (i - 1 + activeWork.plates.length) % activeWork.plates.length);
         }
@@ -431,7 +438,20 @@ export function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeWork, drawerOpen]);
+  }, [activeWorkId, menuOpen]);
+
+  const activeWork = activeWorkId
+    ? INDUSTRIAL_WORKS.find((w) => w.id === activeWorkId) ?? null
+    : null;
+  const activePlate = activeWork ? activeWork.plates[plateIdx] ?? activeWork.plates[0] : null;
+  const activeSpecimen = SHOWCASE_SPECIMENS[specimenIdx] ?? SHOWCASE_SPECIMENS[0];
+  const activeCraftIdx = Math.max(
+    0,
+    CRAFT_ACCORDION.findIndex((item) => item.id === expandedCraftId)
+  );
+  const activeCraftItem = CRAFT_ACCORDION[activeCraftIdx] ?? CRAFT_ACCORDION[0];
+  const isHeaderInverted = theme === "dark" || headerOnDark;
+  const ambientActive = !motionPaused && !shouldReduceMotion;
 
   useEffect(() => {
     if (activeWork) {
@@ -439,17 +459,7 @@ export function App() {
     }
   }, [activeWork]);
 
-  useEffect(() => {
-    if (drawerOpen) {
-      drawerCloseRef.current?.focus();
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = "";
-      };
-    }
-    return undefined;
-  }, [drawerOpen]);
-
+  // Non-passive wheel stepping inside multi-plate lightbox gallery
   useEffect(() => {
     const el = modalImgWrapRef.current;
     if (!el || !activeWork || activeWork.plates.length <= 1) return undefined;
@@ -477,13 +487,27 @@ export function App() {
 
   const scrollSectionToFrac = (refEl: HTMLElement | null, frac: number) => {
     if (!refEl) return;
-    const pageH = Math.max(1, window.innerHeight - 68);
+    const pageH = Math.max(1, window.innerHeight - 80);
     const scrollable = Math.max(0, refEl.offsetHeight - pageH);
-    const top = window.scrollY + refEl.getBoundingClientRect().top - 68;
+    const top = window.scrollY + refEl.getBoundingClientRect().top - 80;
     window.scrollTo({
       top: Math.max(0, top + scrollable * frac),
       behavior: "instant" as ScrollBehavior,
     });
+  };
+
+  const handleSpecimenSelect = (idx: number) => {
+    setSpecimenIdx(idx);
+    if (isStickyScroll) {
+      scrollSectionToFrac(reelRef.current, idx / (SHOWCASE_SPECIMENS.length - 1));
+    }
+  };
+
+  const handleCraftSelect = (id: CraftAccordionItem["id"], idx: number) => {
+    setExpandedCraftId(id);
+    if (isStickyScroll) {
+      scrollSectionToFrac(journeyRef.current, idx / (CRAFT_ACCORDION.length - 1));
+    }
   };
 
   const openCaseStudy = (id: string, triggerEl: HTMLButtonElement | null) => {
@@ -498,51 +522,32 @@ export function App() {
     modalTriggerRef.current?.focus();
   };
 
-  const closeDrawer = () => {
-    setDrawerOpen(false);
-    menuBtnRef.current?.focus();
-  };
-
-  const handleHeroSpecimen = (idx: number) => {
-    setSpecimenIdx(idx);
-    if (isStickyScroll) {
-      scrollSectionToFrac(featuredRef.current, idx / (HERO_SPECIMENS.length - 1));
-    }
-  };
-
-  const handleReelChapter = (idx: number) => {
-    setActiveAct(idx);
-    if (isStickyScroll) {
-      scrollSectionToFrac(reelRef.current, idx / (REEL_ACTS.length - 1));
-    }
-  };
-
-  const handleCraftSelect = (id: CraftAccordionItem["id"], idx: number) => {
-    setExpandedCraftId(id);
-    if (isStickyScroll) {
-      scrollSectionToFrac(craftRef.current, idx / (CRAFT_ACCORDION.length - 1));
-    }
-  };
-
-  const handleSpecPill = (pill: SpecPillItem) => {
-    setFilterId(pill.filterId);
-    setQuery(pill.query);
-    setActivePillLabel(pill.label);
+  const applyFilterAndScroll = (cat: FilterCategoryId, q: string, pillLabel: string | null = null) => {
+    setFilterId(cat);
+    setQuery(q);
+    setActivePillLabel(pillLabel);
+    setMenuOpen(false);
     directoryRef.current?.scrollIntoView({
       behavior: shouldReduceMotion ? "auto" : "smooth",
       block: "start",
     });
   };
 
+  const handleSpecPill = (pill: SpecPillItem) => {
+    applyFilterAndScroll(pill.filterId, pill.query, pill.label);
+  };
+
+  const handleFooterSearch = (e: FormEvent) => {
+    e.preventDefault();
+    applyFilterAndScroll("all", footerQuery.trim(), footerQuery.trim() ? `Search: ${footerQuery.trim()}` : null);
+  };
+
   const resetFilters = () => {
     setQuery("");
+    setFooterQuery("");
     setFilterId("all");
     setActivePillLabel(null);
   };
-
-  const leadSoftware = SOFTWARE_PROJECTS.find((p) => p.flagshipRole === "lead")!;
-  const secondarySoftware = SOFTWARE_PROJECTS.filter((p) => p.flagshipRole === "secondary");
-  const pwaSoftware = SOFTWARE_PROJECTS.filter((p) => p.flagshipRole === "pwa");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -563,261 +568,257 @@ export function App() {
         Skip to main content
       </a>
 
-      <header className="site-header">
-        <div className="f2-container header-inner">
-          <div className="header-left">
-            <button
-              ref={menuBtnRef}
-              type="button"
-              className="ctrl-btn menu-trigger"
-              data-studio-menu
-              aria-label="Open studio navigation drawer"
-              aria-expanded={drawerOpen}
-              aria-controls="studio-drawer"
-              onClick={() => setDrawerOpen(true)}
-            >
-              <MenuIcon size={18} />
-              <span className="menu-label">Menu</span>
-            </button>
-            <a href="#top" className="brand-link">
-              <span className="brand-mark" aria-hidden="true" />
-              <span className="brand-name">Eugene Leung</span>
-              <span className="brand-handle">/ eugmars825</span>
-            </a>
-          </div>
-
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            <a className="nav-link" href="#featured">Featured</a>
-            <a className="nav-link" href="#showcase">Showcase</a>
-            <a className="nav-link" href="#flagships">Software</a>
-            <a className="nav-link" href="#industrial">Industrial</a>
-            <a className="nav-link" href="#directory">Index (21)</a>
-            <a className="nav-link" href="#background">Background</a>
-          </nav>
-
-          <div className="header-actions">
-            <a className="nav-link header-gh-link" href="https://github.com/eugmars825">GitHub</a>
-            <button
-              type="button"
-              className="ctrl-btn"
-              data-theme-toggle
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-            >
-              {theme === "dark" ? <SunIcon size={17} /> : <MoonIcon size={17} />}
-              <span className="theme-label">{theme === "dark" ? "Light" : "Dark"}</span>
-            </button>
-          </div>
-        </div>
-        <motion.div
-          className="scroll-progress-line"
-          style={{ scaleX: pageScrollProgress }}
-          aria-hidden="true"
-        />
-      </header>
-
-      {/* Full-Screen Studio Navigation Drawer */}
+      {/* Fast Preloader */}
       <AnimatePresence>
-        {drawerOpen && (
+        {!preloaderDone && (
           <motion.div
-            id="studio-drawer"
-            className="studio-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Studio navigation menu"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            id="preloader"
+            className="lusion-preloader"
+            aria-hidden="true"
+            initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: easeOut }}
+            transition={{ duration: 0.32, ease: easeOut }}
           >
-            <div className="f2-container studio-drawer-inner">
-              <div className="studio-drawer-top">
-                <span className="studio-drawer-brand">EUGENE LEUNG / EUGMARS825</span>
-                <button
-                  ref={drawerCloseRef}
-                  type="button"
-                  className="drawer-close-btn"
-                  data-drawer-close
-                  aria-label="Close studio navigation drawer"
-                  onClick={closeDrawer}
-                >
-                  <CloseIcon size={20} />
-                  <span>Close</span>
-                </button>
-              </div>
-
-              <div className="studio-drawer-body">
-                <nav className="studio-drawer-nav" aria-label="Full studio navigation">
-                  {DRAWER_LINKS.map((item, idx) => (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      className="studio-drawer-link"
-                      onMouseEnter={() => setDrawerPreviewIdx(idx)}
-                      onFocus={() => setDrawerPreviewIdx(idx)}
-                      onClick={() => setDrawerOpen(false)}
-                    >
-                      <span className="studio-drawer-num tabular-nums">{item.index}</span>
-                      <span>{item.label}</span>
-                    </a>
-                  ))}
-                  <a
-                    href="https://github.com/eugmars825"
-                    className="studio-drawer-link studio-drawer-ext"
-                    onClick={() => setDrawerOpen(false)}
-                  >
-                    <span className="studio-drawer-num tabular-nums">08</span>
-                    <span>GITHUB</span>
-                  </a>
-                </nav>
-
-                <div className="studio-drawer-preview" aria-hidden="true">
-                  <div className="studio-drawer-frame">
-                    <AnimatePresence mode="wait">
-                      <motion.img
-                        key={activeDrawerLink.previewSrc}
-                        src={activeDrawerLink.previewSrc}
-                        alt=""
-                        initial={{ opacity: 0.2, scale: 0.98 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0.2 }}
-                        transition={{ duration: 0.22, ease: easeOut }}
-                      />
-                    </AnimatePresence>
-                  </div>
-                  <p className="studio-drawer-meta tabular-nums">{activeDrawerLink.previewMeta}</p>
-                </div>
-              </div>
-
-              <div className="studio-drawer-foot tabular-nums">
-                <span>16 Live Open-Source Sites</span>
-                <span>5 Industrial Design Studies</span>
-                <span>CSWA 2021 | HKDI / BCU</span>
-              </div>
+            <div className="preloader-bar-wrap">
+              <div className="preloader-bar" style={{ transform: `scaleX(${loadPct / 100})` }} />
+            </div>
+            <div className="preloader-count tabular-nums">
+              {String(loadPct).padStart(3, "0")}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <nav className="page-rail" aria-label="Page sections">
-        {PAGE_SECTIONS.map((sec) => {
-          const isCurrent = activeSectionId === sec.id;
-          return (
-            <a
-              key={sec.id}
-              href={`#${sec.id}`}
-              className="page-rail-link tabular-nums"
-              data-rail-link={sec.id}
-              aria-label={`Jump to ${sec.label}`}
-              aria-current={isCurrent ? "location" : undefined}
-              title={sec.label}
+      {/* Fixed Auto-Inverting Lusion Header */}
+      <header
+        id="header"
+        className={`site-header${isHeaderInverted ? " is-inverted" : ""}${menuOpen ? " is-menu-open" : ""}`}
+      >
+        <div className="f2-container header-inner">
+          <a href="#top" className="lusion-wordmark" onClick={() => setMenuOpen(false)}>
+            EUGMARS
+          </a>
+
+          <div className="header-right">
+            <button
+              type="button"
+              className="header-wave-btn"
+              data-motion-toggle
+              aria-pressed={motionPaused}
+              aria-label={motionPaused ? "Resume 3D ambient motion" : "Pause 3D ambient motion"}
+              title={motionPaused ? "Resume 3D motion" : "Pause 3D motion"}
+              onClick={() => setMotionPaused((p) => !p)}
             >
-              {sec.num}
-            </a>
-          );
-        })}
-      </nav>
+              <WaveCanvas active={ambientActive} inverted={isHeaderInverted} />
+            </button>
 
-      <main id="main-content">
-        {/* Band 0: Clean Monumental Full-Viewport Opening Hero with Ambient Slideshow */}
-        <section id="top" className="hero-section">
-          <div className="hero-bg-slideshow" aria-hidden="true">
-            <AnimatePresence mode="sync">
-              <motion.img
-                key={activeBgSlide.id}
-                src={activeBgSlide.src}
-                alt=""
-                className="hero-bg-img"
-                initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 1.1, ease: easeOut }}
-              />
-            </AnimatePresence>
-            <div className="hero-bg-scrim" />
-          </div>
-
-          <div className="f2-container hero-opening">
-            <h1 className="hero-title">
-              <span>PHYSICAL</span>
-              <span>HARDWARE</span>
-              <span className="hero-title-mixed">
-                <em>open-source</em> SOFTWARE.
+            <a className="pill-cta-dark" href="https://github.com/eugmars825">
+              <span className="pill-arrow-in" aria-hidden="true">
+                <ArrowRightIcon size={15} />
               </span>
-            </h1>
+              <span className="pill-cta-text">GITHUB</span>
+              <span className="pill-cta-dot" aria-hidden="true" />
+            </a>
 
-            <div className="hero-deck">
-              <div className="hero-deck-copy">
-                <p className="hero-lede">
-                  Eugene Leung (eugmars825) designs physical hardware in SolidWorks and KeyShot and builds cross-platform desktop apps, Hong Kong transit and cinema PWAs, and developer tooling.
-                </p>
-                <div className="hero-cta-row">
-                  <a className="btn-primary" href="#featured">Inspect Featured Works</a>
-                  <a className="btn-secondary" href="#directory">Browse All 21 Works</a>
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className={`pill-menu-btn${menuOpen ? " is-open" : ""}`}
+              data-studio-menu
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="header-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span className="pill-menu-labels">
+                <span className="pill-menu-word">{menuOpen ? "CLOSE" : "MENU"}</span>
+              </span>
+              <span className="pill-menu-dots" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Right-Edge Vertical Scroll Indicator */}
+      <div id="scroll-indicator" className="scroll-indicator" aria-hidden="true">
+        <motion.div className="scroll-indicator-bar" style={{ scaleY: scrollThumbScale }} />
+      </div>
+
+      {/* Floating Right-Aligned 3-Card Menu Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="menu-scrim"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: easeOut }}
+            onClick={() => setMenuOpen(false)}
+          >
+            <motion.aside
+              id="header-menu"
+              className="menu-stack"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Studio navigation menu"
+              initial={{ opacity: 0, y: -14, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.985 }}
+              transition={spring}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Card 1: Primary Navigation */}
+              <nav className="menu-card menu-card-nav" aria-label="Menu navigation">
+                {[
+                  { label: "HOME", href: "#top" },
+                  { label: "SHOWCASE", href: "#showcase" },
+                  { label: "FEATURED WORK", href: "#featured" },
+                  { label: "INDEX (21)", href: "#directory" },
+                  { label: "BACKGROUND", href: "#background" },
+                ].map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className="menu-nav-link"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className="menu-nav-arrow" aria-hidden="true">
+                      <ArrowRightIcon size={15} />
+                    </span>
+                    <span className="menu-nav-text">{item.label}</span>
+                    <span className="menu-nav-dot" aria-hidden="true" />
+                  </a>
+                ))}
+              </nav>
+
+              {/* Card 2: Surface Mode + Quick Discipline Jumps */}
+              <div className="menu-card menu-card-util">
+                <div className="menu-util-head">
+                  <span className="menu-util-label">SURFACE MODE</span>
+                  <button
+                    type="button"
+                    className="menu-theme-pill"
+                    data-theme-toggle
+                    aria-pressed={theme === "dark"}
+                    onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+                  >
+                    {theme === "dark" ? "Dark Mode" : "Auto Polarity"}
+                  </button>
+                </div>
+                <div className="menu-quick-grid">
+                  {QUICK_FILTERS.map((qf) => (
+                    <button
+                      key={qf.id}
+                      type="button"
+                      className="menu-quick-btn"
+                      onClick={() => applyFilterAndScroll(qf.id, "", qf.label)}
+                    >
+                      {qf.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="hero-deck-stats">
-                <dl className="hero-spec-table tabular-nums">
-                  <div className="hero-spec-cell">
-                    <dt>LIVE SITES</dt>
-                    <dd>16</dd>
-                  </div>
-                  <div className="hero-spec-cell">
-                    <dt>HARDWARE STUDIES</dt>
-                    <dd>05</dd>
-                  </div>
-                  <div className="hero-spec-cell">
-                    <dt>CAD CERT</dt>
-                    <dd>CSWA 2021</dd>
-                  </div>
-                  <div className="hero-spec-cell">
-                    <dt>TRAINING</dt>
-                    <dd>HKDI / BCU</dd>
-                  </div>
-                </dl>
-                <div className="hero-bg-controls">
-                  <span className="hero-bg-label tabular-nums" data-hero-bg-label>
-                    BG 0{bgSlideIdx + 1} / 0{HERO_BG_SLIDES.length} | {activeBgSlide.label}
+              {/* Card 3: Studio Labs Highlight */}
+              <a
+                className="menu-card menu-card-labs"
+                href="https://agy-uxdsf.pages.dev/"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="menu-labs-tag">STUDIO LABS</span>
+                <div className="menu-labs-row">
+                  <span className="menu-labs-title">UXdsf Studio</span>
+                  <span className="menu-labs-arrow" aria-hidden="true">
+                    <ArrowRightIcon size={18} />
                   </span>
-                  <div className="hero-bg-btns">
-                    <button
-                      type="button"
-                      className="hero-bg-btn"
-                      data-hero-bg-toggle
-                      aria-pressed={bgPaused}
-                      onClick={() => setBgPaused((p) => !p)}
-                    >
-                      {bgPaused ? "Play BG" : "Pause BG"}
-                    </button>
-                    <button
-                      type="button"
-                      className="hero-bg-btn"
-                      data-hero-bg-next
-                      aria-label="Next hero background slide"
-                      onClick={() => setBgSlideIdx((i) => (i + 1) % HERO_BG_SLIDES.length)}
-                    >
-                      Next
-                    </button>
-                  </div>
                 </div>
-                {isStickyScroll && (
-                  <p className="hero-scroll-hint tabular-nums">SCROLL TO EXPLORE | 09 PAGES</p>
-                )}
+                <span className="menu-labs-sub">23 Antigravity Design &amp; UX Commands</span>
+              </a>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <main id="main-content">
+        {/* Section 1: Lusion Light Hero with Real-Time WebGL SDF Sculpture */}
+        <section id="top" className="lusion-hero">
+          <div className="f2-container lusion-hero-inner">
+            <h1 className="lusion-hero-title">
+              Physical hardware and interactive open-source software built to stand out.
+            </h1>
+
+            <div className="lusion-hero-stage-wrap">
+              <div className="lusion-hero-stage">
+                <LusionHeroCanvas paused={!ambientActive} dark={theme === "dark"} />
+              </div>
+              <div className="hero-stage-chips">
+                <span className="hero-chip">Eugene Leung / eugmars825</span>
+                <span className="hero-chip tabular-nums">16 Live Sites · 05 Hardware Studies</span>
+              </div>
+            </div>
+
+            <div className="hero-scroll-bar">
+              <span className="crosshair-mark" aria-hidden="true">+</span>
+              <span className="crosshair-mark" aria-hidden="true">+</span>
+              <a href="#showcase" className="hero-scroll-link">SCROLL TO EXPLORE</a>
+              <span className="crosshair-mark" aria-hidden="true">+</span>
+              <span className="crosshair-mark" aria-hidden="true">+</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Statement Split + Pinned 4-Stop Showcase Reel */}
+        <section id="showcase" className="lusion-statement-section">
+          <div className="f2-container">
+            <h2 className="statement-display">
+              <span className="statement-line statement-indent">Hardware Form,</span>
+              <span className="statement-line">Brought to Code.</span>
+            </h2>
+
+            <div className="statement-grid">
+              <div className="statement-preview-col">
+                <div className="statement-preview-card">
+                  <img
+                    src="./media/portfolio/trailer-hero.webp"
+                    alt="KeyShot render of four colorway editions of the Various bike camping trailer"
+                    width={1191}
+                    height={671}
+                    fetchPriority="high"
+                  />
+                </div>
+                <p className="statement-caption tabular-nums">
+                  CSWA 2021 · HKDI / BCU · SOLIDWORKS + KEYSHOT
+                </p>
+              </div>
+
+              <div className="statement-copy-col">
+                <p className="statement-copy">
+                  From waterproof bike trailers and handheld gaming controllers modeled in SolidWorks to native Rust browsers, Zero-VM Windows tools, and Hong Kong web PWAs, every project is shipped with working builds and real source code.
+                </p>
+                <a className="pill-expand-btn" href="#featured">
+                  <span className="pill-expand-dot" aria-hidden="true" />
+                  <span className="pill-expand-text">FEATURED WORK</span>
+                  <span className="pill-expand-arrow" aria-hidden="true">
+                    <ArrowRightIcon size={15} />
+                  </span>
+                </a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Band 1: Dedicated Full-Page Featured Works Showcase (4 Scroll-Snapped Stops) */}
+        {/* Pinned Full-Width 4-Stop Showcase Reel */}
         <section
-          id="featured"
-          ref={featuredRef}
-          className={`featured-section${isStickyScroll ? " featured-sticky-active" : ""}`}
+          id="showcase-reel"
+          ref={reelRef}
+          className={`lusion-reel-section${isStickyScroll ? " reel-sticky-active" : ""}`}
         >
           {isStickyScroll && (
             <div className="snap-stops" aria-hidden="true">
-              {HERO_SPECIMENS.map((item, idx) => (
+              {SHOWCASE_SPECIMENS.map((item, idx) => (
                 <span
                   key={item.id}
                   className="snap-stop"
@@ -826,24 +827,22 @@ export function App() {
               ))}
             </div>
           )}
-          <div className="featured-stage">
-            <div className="f2-container featured-inner" data-hero-specimen>
-              <div className="featured-top-bar">
-                <p className="section-index tabular-nums" style={{ margin: 0 }}>
-                  01 / FEATURED WORKS
-                </p>
-                <p className="hero-specimen-meta tabular-nums">
-                  {activeSpecimen.num} / 0{HERO_SPECIMENS.length} | {activeSpecimen.meta}
-                  {isStickyScroll ? " | SCROLL" : ""}
-                </p>
+          <div className="reel-stage">
+            <div className="f2-container reel-frame-inner">
+              <CrosshairRow />
+
+              <div className="reel-header-strip">
+                <span className="reel-eyebrow tabular-nums">
+                  {activeSpecimen.num} / 0{SHOWCASE_SPECIMENS.length} · {activeSpecimen.meta}
+                </span>
+                <span className="reel-eyebrow tabular-nums">
+                  {isStickyScroll ? "SCROLL TO SCRUB" : "SELECT PLATE"}
+                </span>
               </div>
 
-              <motion.div
-                className="featured-media-float"
-                style={{ y: featuredMediaY, scale: featuredMediaScale }}
-              >
+              <div className="reel-canvas-wrap">
                 <div
-                  className={`featured-media-canvas${activeSpecimen.id === "envy" ? " is-board" : ""}${activeSpecimen.width / activeSpecimen.height >= 1.8 ? " is-banner" : ""}`}
+                  className={`reel-media-canvas${activeSpecimen.id === "envy" ? " is-board" : ""}`}
                 >
                   <motion.img
                     key={activeSpecimen.id}
@@ -851,194 +850,158 @@ export function App() {
                     alt={activeSpecimen.alt}
                     width={activeSpecimen.width}
                     height={activeSpecimen.height}
-                    fetchPriority={specimenIdx === 0 ? "high" : undefined}
                     initial={{ opacity: 0.45, scale: 1.015 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.18, ease: easeOut }}
+                    transition={{ duration: 0.2, ease: easeOut }}
                   />
                 </div>
-              </motion.div>
+              </div>
 
-              <div className="featured-caption-bar">
-                <div className="featured-caption-copy">
-                  <h2 className="featured-specimen-title">{activeSpecimen.title}</h2>
-                  <p className="featured-specimen-summary">{activeSpecimen.summary}</p>
+              <div className="reel-footer-strip">
+                <div className="reel-title-group">
+                  <h3 className="reel-specimen-title">{activeSpecimen.title}</h3>
+                  <p className="reel-specimen-summary">{activeSpecimen.summary}</p>
                 </div>
+
                 {activeSpecimen.kind === "industrial" && activeSpecimen.workId ? (
                   <button
                     type="button"
-                    className="btn-primary"
+                    className="pill-fill-btn"
                     data-specimen-action
                     onClick={(e) => openCaseStudy(activeSpecimen.workId!, e.currentTarget)}
                   >
-                    Inspect Study
+                    <span className="pill-fill-bg" aria-hidden="true" />
+                    <span className="pill-fill-label">INSPECT STUDY</span>
                   </button>
                 ) : (
                   <a
-                    className="btn-primary"
+                    className="pill-fill-btn"
                     data-specimen-action
                     href={activeSpecimen.href}
                   >
-                    Open Live Site
+                    <span className="pill-fill-bg" aria-hidden="true" />
+                    <span className="pill-fill-label">OPEN LIVE SITE</span>
                   </a>
                 )}
               </div>
 
-              <div className="hero-progress-wrap" aria-hidden="true">
+              <div className="reel-progress-track" aria-hidden="true">
                 <motion.div
-                  className="hero-progress-bar"
+                  className="reel-progress-fill"
                   style={{
                     scaleX: isStickyScroll
-                      ? featuredProgress
-                      : (specimenIdx + 1) / HERO_SPECIMENS.length,
+                      ? reelProgress
+                      : (specimenIdx + 1) / SHOWCASE_SPECIMENS.length,
                   }}
                 />
               </div>
 
-              <div className="hero-specimen-rail" role="group" aria-label="Featured studio plates">
-                {HERO_SPECIMENS.map((item, idx) => (
+              <div className="reel-rail" role="group" aria-label="Showcase plates">
+                {SHOWCASE_SPECIMENS.map((item, idx) => (
                   <button
                     key={item.id}
                     type="button"
-                    className="hero-specimen-btn"
+                    className="reel-rail-btn"
                     data-specimen-btn={item.id}
                     aria-pressed={idx === specimenIdx}
-                    onClick={() => handleHeroSpecimen(idx)}
+                    onClick={() => handleSpecimenSelect(idx)}
                   >
                     <span className="tabular-nums">{item.num}</span>
                     <span>{item.label}</span>
                   </button>
                 ))}
               </div>
+
+              <CrosshairRow />
             </div>
           </div>
         </section>
 
-        {/* Band 1: Sticky Scroll-Scrubbed Studio Reel */}
-        <section
-          id="showcase"
-          ref={reelRef}
-          className={`reel-section${isStickyScroll ? " reel-sticky-active" : ""}`}
-        >
-          {isStickyScroll && (
-            <div className="snap-stops" aria-hidden="true">
-              {REEL_ACTS.map((act, idx) => (
-                <span
-                  key={act.id}
-                  className="snap-stop"
-                  style={{ top: `calc(var(--page-h) * ${idx})` }}
-                />
-              ))}
+        {/* Section 3: Featured Work 2-Column Editorial Grid */}
+        <section id="featured" className="lusion-featured-section">
+          <div className="f2-container">
+            <div className="featured-header">
+              <h2 className="featured-display">Featured Work</h2>
+              <p className="featured-disclaimer">
+                A curated selection spanning industrial CAD assemblies, KeyShot studio renders, and live cross-platform desktop software.
+              </p>
             </div>
-          )}
-          <div className="reel-stage">
-            <div className="f2-container reel-inner">
-              <div className="reel-left">
-                <div className="reel-progress-wrap" aria-hidden="true">
-                  <motion.div
-                    className="reel-progress-bar"
-                    style={{
-                      scaleX: isStickyScroll ? reelProgress : (activeAct + 1) / REEL_ACTS.length,
-                    }}
-                  />
-                </div>
 
-                <div className="reel-chapters-row">
-                  <div className="reel-chapters" role="group" aria-label="Showcase chapters">
-                    {REEL_ACTS.map((act, idx) => (
-                      <button
-                        key={act.id}
-                        type="button"
-                        className="reel-chapter-btn tabular-nums"
-                        data-reel-chapter={idx}
-                        aria-pressed={activeAct === idx}
-                        onClick={() => handleReelChapter(idx)}
-                      >
-                        {act.num}
-                      </button>
-                    ))}
-                  </div>
-                  {isStickyScroll && (
-                    <span className="scroll-cue-label tabular-nums">
-                      SCROLL 0{activeAct + 1} / 0{REEL_ACTS.length}
-                    </span>
-                  )}
-                </div>
+            <div className="featured-grid">
+              {FEATURED_CARDS.map((card, idx) => {
+                const isOffset = idx % 2 === 1;
+                const inner = (
+                  <>
+                    <div
+                      className="work-card-media"
+                      style={{ aspectRatio: `${card.width} / ${card.height}` }}
+                    >
+                      <img
+                        src={card.src}
+                        alt={card.alt}
+                        width={card.width}
+                        height={card.height}
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="work-card-tags tabular-nums">{card.tags}</p>
+                    <div className="work-card-title-row">
+                      <span className="work-card-arrow" aria-hidden="true">
+                        <ArrowRightIcon size={24} />
+                      </span>
+                      <span className="work-card-title">{card.title}</span>
+                    </div>
+                  </>
+                );
 
-                <motion.div
-                  key={currentAct.id}
-                  className="reel-copy-block"
-                  initial={{ opacity: 0.4, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, ease: easeOut }}
-                >
-                  <p className="section-index tabular-nums">{currentAct.eyebrow}</p>
-                  <h2 className="reel-headline">{currentAct.headline}</h2>
-                  <p className="reel-accent-line">{currentAct.accent}</p>
-                  <p className="reel-copy">{currentAct.copy}</p>
-                  <p className="reel-spec-tag tabular-nums">{currentAct.specTag}</p>
-                  <div className="reel-action-row">
-                    {currentAct.actionType === "modal" ? (
-                      <button
-                        type="button"
-                        className="btn-primary"
-                        onClick={(e) => openCaseStudy(currentAct.actionTarget, e.currentTarget)}
-                      >
-                        {currentAct.actionLabel}
-                      </button>
-                    ) : (
-                      <a className="btn-primary" href={currentAct.actionTarget}>
-                        {currentAct.actionLabel}
-                      </a>
-                    )}
-                  </div>
-                </motion.div>
-              </div>
+                return card.kind === "industrial" && card.workId ? (
+                  <motion.button
+                    key={card.id}
+                    type="button"
+                    className={`work-card${isOffset ? " is-offset" : ""}`}
+                    data-open-case={card.workId}
+                    aria-label={`Open case study for ${card.title}`}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.35, ease: easeOut }}
+                    onClick={(e) => openCaseStudy(card.workId!, e.currentTarget)}
+                  >
+                    {inner}
+                  </motion.button>
+                ) : (
+                  <motion.a
+                    key={card.id}
+                    href={card.href}
+                    className={`work-card${isOffset ? " is-offset" : ""}`}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.35, ease: easeOut }}
+                  >
+                    {inner}
+                  </motion.a>
+                );
+              })}
+            </div>
 
-              <div className="reel-right">
-                <motion.div
-                  className={`reel-plate reel-plate-primary${currentAct.primaryPlate.width / currentAct.primaryPlate.height >= 1.8 ? " is-banner" : ""}`}
-                  style={{ y: reelPlateAY, rotate: reelPlateARotate }}
-                >
-                  <motion.img
-                    key={currentAct.primaryPlate.src}
-                    src={currentAct.primaryPlate.src}
-                    alt={currentAct.primaryPlate.alt}
-                    width={currentAct.primaryPlate.width}
-                    height={currentAct.primaryPlate.height}
-                    loading="lazy"
-                    initial={{ opacity: 0.55 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.18, ease: easeOut }}
-                  />
-                </motion.div>
-
-                <motion.div
-                  className={`reel-plate reel-plate-secondary${currentAct.secondaryPlate.width / currentAct.secondaryPlate.height >= 1.8 ? " is-banner" : ""}`}
-                  style={{ y: reelPlateBY, rotate: reelPlateBRotate }}
-                >
-                  <motion.img
-                    key={currentAct.secondaryPlate.src}
-                    src={currentAct.secondaryPlate.src}
-                    alt={currentAct.secondaryPlate.alt}
-                    width={currentAct.secondaryPlate.width}
-                    height={currentAct.secondaryPlate.height}
-                    loading="lazy"
-                    initial={{ opacity: 0.55 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.18, ease: easeOut }}
-                  />
-                </motion.div>
-              </div>
+            <div className="featured-cta-center">
+              <a className="pill-expand-btn" href="#directory">
+                <span className="pill-expand-dot" aria-hidden="true" />
+                <span className="pill-expand-text">SEE ALL 21 WORKS</span>
+                <span className="pill-expand-arrow" aria-hidden="true">
+                  <ArrowRightIcon size={15} />
+                </span>
+              </a>
             </div>
           </div>
         </section>
 
-        {/* Band 2: Full-Bleed Studio Vermilion Craft & Scroll-Driven Accordion Band */}
+        {/* Section 4: Dark Polarity Immersive Journey & Craft (Pure Black + WebGL Portal) */}
         <section
-          id="craft"
-          ref={craftRef}
-          className={`vermilion-band${isStickyScroll ? " craft-sticky-active" : ""}`}
+          id="journey"
+          ref={journeyRef}
+          className={`lusion-journey-section${isStickyScroll ? " journey-sticky-active" : ""}`}
         >
           {isStickyScroll && (
             <div className="snap-stops" aria-hidden="true">
@@ -1051,23 +1014,47 @@ export function App() {
               ))}
             </div>
           )}
-          <div className="craft-stage">
-            <div className="f2-container">
-              <div className="vermilion-head">
-                <p className="vermilion-index tabular-nums">
-                  01B / HOW WORK GETS BUILT{isStickyScroll ? " | SCROLL" : ""}
-                </p>
-                <h2 className="vermilion-title">THREE WAYS THINGS GET BUILT</h2>
+          <div className="journey-stage">
+            <div className="portal-bg-wrap" aria-hidden="true">
+              <LusionPortalCanvas paused={!ambientActive} progress={journeyProg} />
+            </div>
+            <div className="f2-container journey-inner">
+              <div className="journey-head">
+                <h2 className="journey-display">
+                  Where Industrial Craft Meets Local Software
+                </h2>
               </div>
 
-              <div className="vermilion-grid">
-                <div className="craft-accordion">
-                  <div className="craft-progress-wrap" aria-hidden="true">
+              <div className="journey-grid">
+                <div className="journey-visual-col">
+                  <motion.div
+                    className="journey-plate-frame"
+                    style={{ y: craftVisualY, rotate: craftVisualRotate }}
+                  >
+                    <motion.img
+                      key={activeCraftItem.plate.src}
+                      src={activeCraftItem.plate.src}
+                      alt={activeCraftItem.plate.alt}
+                      width={activeCraftItem.plate.width}
+                      height={activeCraftItem.plate.height}
+                      loading="lazy"
+                      initial={{ opacity: 0.45, scale: 1.015 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.2, ease: easeOut }}
+                    />
+                  </motion.div>
+                  <p className="journey-plate-caption tabular-nums">
+                    {activeCraftItem.index} / {activeCraftItem.title} · {activeCraftItem.metric}
+                  </p>
+                </div>
+
+                <div className="journey-accordion">
+                  <div className="journey-progress-track" aria-hidden="true">
                     <motion.div
-                      className="craft-progress-bar"
+                      className="journey-progress-fill"
                       style={{
                         scaleX: isStickyScroll
-                          ? craftProgress
+                          ? journeyProgress
                           : (activeCraftIdx + 1) / CRAFT_ACCORDION.length,
                       }}
                     />
@@ -1076,24 +1063,21 @@ export function App() {
                     const isOpen = expandedCraftId === item.id;
                     const panelId = `craft-panel-${item.id}`;
                     return (
-                      <div
-                        key={item.id}
-                        className={`craft-item${isOpen ? " is-open" : ""}`}
-                      >
+                      <div key={item.id} className={`journey-acc-item${isOpen ? " is-open" : ""}`}>
                         <button
                           type="button"
-                          className="craft-trigger"
+                          className="journey-acc-trigger"
                           data-craft-acc={item.id}
                           aria-expanded={isOpen}
                           aria-controls={panelId}
                           onClick={() => handleCraftSelect(item.id, idx)}
                         >
-                          <span className="craft-trigger-left">
-                            <span className="craft-trigger-index tabular-nums">{item.index}</span>
-                            <span className="craft-trigger-title">{item.title}</span>
+                          <span className="journey-acc-left">
+                            <span className="journey-acc-index tabular-nums">{item.index}</span>
+                            <span className="journey-acc-title">{item.title}</span>
                           </span>
-                          <span className="craft-trigger-icon" aria-hidden="true">
-                            {isOpen ? <MinusIcon size={20} /> : <PlusIcon size={20} />}
+                          <span className="journey-acc-icon" aria-hidden="true">
+                            {isOpen ? <MinusIcon size={18} /> : <PlusIcon size={18} />}
                           </span>
                         </button>
 
@@ -1101,26 +1085,26 @@ export function App() {
                           {isOpen && (
                             <motion.div
                               id={panelId}
-                              className="craft-panel"
+                              className="journey-acc-panel"
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
                               exit={{ opacity: 0, height: 0 }}
                               transition={{ duration: 0.22, ease: easeOut }}
                             >
-                              <div className="craft-panel-inner">
-                                <p className="craft-metric tabular-nums">{item.metric}</p>
-                                <p className="craft-body">{item.body}</p>
+                              <div className="journey-acc-body">
+                                <p className="journey-metric tabular-nums">{item.metric}</p>
+                                <p className="journey-copy">{item.body}</p>
                                 <div>
                                   {item.actionType === "modal" ? (
                                     <button
                                       type="button"
-                                      className="craft-action-btn"
+                                      className="pill-cobalt-btn"
                                       onClick={(e) => openCaseStudy(item.actionTarget, e.currentTarget)}
                                     >
                                       {item.actionLabel}
                                     </button>
                                   ) : (
-                                    <a className="craft-action-btn" href={item.actionTarget}>
+                                    <a className="pill-cobalt-btn" href={item.actionTarget}>
                                       {item.actionLabel}
                                     </a>
                                   )}
@@ -1133,232 +1117,37 @@ export function App() {
                     );
                   })}
                 </div>
-
-                <div className="craft-visual-col">
-                  <motion.div
-                    className={`craft-visual-frame${activeCraftItem.plate.width / activeCraftItem.plate.height >= 1.8 ? " is-banner" : ""}`}
-                    style={{ y: craftVisualY, rotate: craftVisualRotate }}
-                  >
-                    <motion.img
-                      key={activeCraftItem.plate.src}
-                      src={activeCraftItem.plate.src}
-                      alt={activeCraftItem.plate.alt}
-                      width={activeCraftItem.plate.width}
-                      height={activeCraftItem.plate.height}
-                      loading="lazy"
-                      initial={{ opacity: 0.45, scale: 1.015 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.18, ease: easeOut }}
-                    />
-                  </motion.div>
-                  <p className="craft-visual-caption tabular-nums">
-                    {activeCraftItem.index} / {activeCraftItem.title} | {activeCraftItem.metric}
-                  </p>
-                </div>
               </div>
-            </div>
-          </div>
-        </section>
 
-        {/* Band 3: Interactive Rotated Spec & Material Cloud */}
-        <section id="toolkit" ref={toolkitRef} className="band toolkit-band">
-          <div className="f2-container">
-            <div className="section-header">
-              <div>
-                <p className="section-index tabular-nums">01C / TOOLCHAIN &amp; MATERIALS</p>
-                <h2 className="section-title">Jump by stack or studio discipline</h2>
-              </div>
-              <p className="section-desc">
-                Select any specification stamp below to filter the 21-work ledger directly to matching hardware studies, desktop apps, web PWAs, or plugins.
-              </p>
-            </div>
-
-            <div className="spec-cloud" role="group" aria-label="Filter portfolio by tool or discipline">
-              {SPEC_PILLS.map((pill, idx) => (
-                <motion.span
-                  key={pill.label}
-                  className="spec-pill-drift"
-                  style={{ x: idx % 2 === 0 ? pillDriftEven : pillDriftOdd }}
-                >
-                  <button
-                    type="button"
-                    className={`spec-pill${pill.shape === "circle" ? " spec-pill-circle" : ""}`}
-                    data-spec-pill={pill.label}
-                    style={{ ["--pill-tilt" as string]: `${pill.tilt}deg` }}
-                    onClick={() => handleSpecPill(pill)}
-                  >
-                    {pill.label}
-                  </button>
-                </motion.span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Band 4: 02 / Software Flagships */}
-        <section id="flagships" className="band band-recessed">
-          <div className="f2-container">
-            <div className="section-header">
-              <div>
-                <p className="section-index tabular-nums">02 / SOFTWARE FLAGSHIPS</p>
-                <h2 className="section-title">Desktop apps &amp; daily-use web tools</h2>
-              </div>
-              <p className="section-desc">
-                Native Windows and macOS utilities alongside fast Hong Kong transit, cinema, and sleep web apps, each shipped with a live site, interactive preview, and full source code.
-              </p>
-            </div>
-
-            <article className="lead-card">
-              <div className="lead-media">
-                <img
-                  src={leadSoftware.previewSrc}
-                  alt={leadSoftware.previewAlt}
-                  width={leadSoftware.previewWidth}
-                  height={leadSoftware.previewHeight}
-                  loading="lazy"
-                />
-              </div>
-              <div className="lead-body">
-                <div>
-                  <p className="meta-line tabular-nums">
-                    {leadSoftware.category} | {leadSoftware.lang} | {leadSoftware.license}
-                  </p>
-                  <h3 className="lead-title">{leadSoftware.name}</h3>
-                  <p className="card-copy">{leadSoftware.desc}</p>
-                </div>
-                <div className="action-row">
-                  <a className="btn-primary" href={leadSoftware.siteUrl}>Open Live Site</a>
-                  <a className="btn-secondary" href={leadSoftware.repoUrl}>Source Code</a>
-                </div>
-              </div>
-            </article>
-
-            <div className="secondary-grid">
-              {secondarySoftware.map((p) => (
-                <article key={p.id} className="flagship-card">
-                  <div className="flagship-card-media">
-                    <img
-                      src={p.previewSrc}
-                      alt={p.previewAlt}
-                      width={p.previewWidth}
-                      height={p.previewHeight}
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="flagship-card-body">
-                    <div>
-                      <p className="meta-line tabular-nums">
-                        {p.category} | {p.lang} | {p.license}
-                      </p>
-                      <h3 className="flagship-card-title">{p.name}</h3>
-                      <p className="card-copy">{p.desc}</p>
-                    </div>
-                    <div className="action-row">
-                      <a className="btn-primary" href={p.siteUrl}>Open Live Site</a>
-                      <a className="btn-secondary" href={p.repoUrl}>Source Code</a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <div className="pwa-strip">
-              {pwaSoftware.map((p) => (
-                <article key={p.id} className="pwa-item">
-                  <div>
-                    <p className="meta-line tabular-nums">{p.category} | {p.lang}</p>
-                    <h3 className="pwa-title">{p.name}</h3>
-                    <p className="card-copy">{p.desc}</p>
-                  </div>
-                  <div className="pwa-links">
-                    <a className="inline-link" href={p.siteUrl}>Open PWA</a>
-                    <a className="inline-link" href={p.repoUrl}>GitHub</a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Band 5: 03 / Industrial Design Archive */}
-        <section id="industrial" className="band">
-          <div className="f2-container">
-            <div className="section-header">
-              <div>
-                <p className="section-index tabular-nums">03 / INDUSTRIAL DESIGN ARCHIVE</p>
-                <h2 className="section-title">Hardware studies &amp; CAD plates</h2>
-              </div>
-              <p className="section-desc">
-                Selected product design projects from HKDI and Birmingham City University, modeled in SolidWorks and rendered in KeyShot. Open any plate to inspect specifications and gallery views.
-              </p>
-            </div>
-
-            <div className="archive-grid">
-              {INDUSTRIAL_WORKS.map((work) => {
-                const lead = work.plates[0];
-                const isLead = work.layoutSpan === "lead";
-                return (
-                  <motion.article
-                    key={work.id}
-                    className={`plate-card${isLead ? " plate-card-lead" : ""}`}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.28, ease: easeOut }}
-                  >
+              <div className="journey-pills-wrap">
+                <span className="journey-pills-label tabular-nums">TOOLCHAIN &amp; MATERIALS</span>
+                <div className="journey-pills" role="group" aria-label="Filter archive by tool or discipline">
+                  {SPEC_PILLS.map((pill) => (
                     <button
+                      key={pill.label}
                       type="button"
-                      className="plate-trigger"
-                      data-open-case={work.id}
-                      aria-label={`Open case study for ${work.title}`}
-                      onClick={(e) => openCaseStudy(work.id, e.currentTarget)}
+                      className="journey-pill"
+                      data-spec-pill={pill.label}
+                      onClick={() => handleSpecPill(pill)}
                     >
-                      <img
-                        src={lead.src}
-                        alt={lead.alt}
-                        width={lead.width}
-                        height={lead.height}
-                        loading="lazy"
-                      />
+                      {pill.label}
                     </button>
-                    <div className="plate-body">
-                      <div>
-                        <p className="meta-line tabular-nums">
-                          {work.index} | {work.year} | {work.context}
-                        </p>
-                        <h3 className="plate-title">{work.title}</h3>
-                        <p className="plate-subtitle">{work.subtitle}</p>
-                        <p className="card-copy">{work.summary}</p>
-                      </div>
-                      <div className="plate-meta-row">
-                        <span className="plate-count tabular-nums">
-                          {work.plates.length} {work.plates.length === 1 ? "plate" : "plates"}
-                        </span>
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          onClick={(e) => openCaseStudy(work.id, e.currentTarget)}
-                        >
-                          Inspect Study
-                        </button>
-                      </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Band 6: 04 / Complete 21-Work Index */}
-        <section id="directory" ref={directoryRef} className="band band-recessed">
+        {/* Section 5: Complete 21-Work Ledger */}
+        <section id="directory" ref={directoryRef} className="lusion-light-band">
           <div className="f2-container">
-            <div className="section-header">
+            <div className="band-header">
               <div>
-                <p className="section-index tabular-nums">04 / COMPLETE INDEX</p>
-                <h2 className="section-title">All 21 works in one ledger</h2>
+                <p className="band-eyebrow tabular-nums">04 / COMPLETE INDEX</p>
+                <h2 className="band-display">All 21 works in one ledger</h2>
               </div>
-              <p className="section-desc">
+              <p className="band-desc">
                 Filter across industrial design studies, desktop apps, web PWAs, CLI security tools, and Antigravity plugins.
               </p>
             </div>
@@ -1419,8 +1208,8 @@ export function App() {
 
             {activePillLabel && (
               <div className="pill-filter-banner" data-pill-banner>
-                <span>Filtered from toolchain: <strong>{activePillLabel}</strong></span>
-                <button type="button" className="ctrl-btn" onClick={resetFilters}>
+                <span>Filtered by: <strong>{activePillLabel}</strong></span>
+                <button type="button" className="ctrl-pill" onClick={resetFilters}>
                   Clear
                 </button>
               </div>
@@ -1433,7 +1222,7 @@ export function App() {
             {filtered.length === 0 ? (
               <div className="empty-box" data-empty-state>
                 <p>No works match "{query}" in the selected discipline.</p>
-                <button type="button" className="ctrl-btn" onClick={resetFilters}>
+                <button type="button" className="ctrl-pill" onClick={resetFilters}>
                   Reset filters
                 </button>
               </div>
@@ -1450,15 +1239,15 @@ export function App() {
                       {entry.kind === "industrial" ? (
                         <button
                           type="button"
-                          className="btn-secondary"
+                          className="ctrl-pill"
                           onClick={(e) => openCaseStudy(entry.work.id, e.currentTarget)}
                         >
                           Inspect Study
                         </button>
                       ) : (
                         <>
-                          <a className="btn-primary" href={entry.siteUrl}>Website</a>
-                          <a className="btn-secondary" href={entry.repoUrl}>GitHub</a>
+                          <a className="pill-cobalt-btn" href={entry.siteUrl}>Website</a>
+                          <a className="ctrl-pill" href={entry.repoUrl}>GitHub</a>
                         </>
                       )}
                     </div>
@@ -1469,15 +1258,15 @@ export function App() {
           </div>
         </section>
 
-        {/* Band 7: 05 / Practice & Background */}
-        <section id="background" className="band band-tight">
+        {/* Section 6: Practice & Background */}
+        <section id="background" className="lusion-light-band lusion-bg-band">
           <div className="f2-container">
-            <div className="section-header">
+            <div className="band-header">
               <div>
-                <p className="section-index tabular-nums">05 / PRACTICE &amp; BACKGROUND</p>
-                <h2 className="section-title">Experience, education &amp; craft</h2>
+                <p className="band-eyebrow tabular-nums">05 / PRACTICE &amp; BACKGROUND</p>
+                <h2 className="band-display">Experience, education &amp; craft</h2>
               </div>
-              <p className="section-desc">
+              <p className="band-desc">
                 Public career summary spanning aviation operations, enterprise device support, industrial CAD modeling, and user-centered software tooling.
               </p>
             </div>
@@ -1541,51 +1330,125 @@ export function App() {
             </div>
           </div>
         </section>
+
+        {/* Section 7: Closing Dark Polarity CTA */}
+        <section id="end-section" className="lusion-end-section">
+          <div className="portal-bg-wrap" aria-hidden="true">
+            <LusionPortalCanvas paused={!ambientActive} progress={0.85} />
+          </div>
+          <div className="f2-container end-inner">
+            <CrosshairRow />
+            <div className="end-center">
+              <p className="end-eyebrow">IS YOUR NEXT PROJECT READY TO SHIP?</p>
+              <a className="end-cta-link" href="https://github.com/eugmars825">
+                <span>Let&apos;s build</span>
+                <span>together.</span>
+              </a>
+              <div className="end-stickers tabular-nums">
+                <span className="sticker sticker-lime">16 LIVE SITES</span>
+                <span className="sticker sticker-cobalt">05 CAD STUDIES</span>
+                <span className="sticker sticker-outline">MITNC-1.0</span>
+              </div>
+            </div>
+            <CrosshairRow />
+          </div>
+        </section>
       </main>
 
-      {/* Band 8: Deep Charcoal Editorial Footer */}
-      <footer className="site-footer">
+      {/* Section 8: Pure White Lusion Footer */}
+      <footer id="footer-section" className="lusion-footer">
         <div className="f2-container">
-          <div className="footer-top">
-            <div>
-              <p className="footer-eyebrow tabular-nums">EUGENE LEUNG / EUGMARS825</p>
-              <p className="footer-billboard">
-                HARDWARE
+          <div className="footer-grid">
+            <div className="footer-col-brand">
+              <p className="footer-wordmark">EUGMARS</p>
+              <p className="footer-address">
+                Hong Kong
                 <br />
-                TO CODE.
+                Industrial Design &amp;
+                <br />
+                Open-Source Software
               </p>
             </div>
 
-            <div className="footer-cols">
-              <div>
-                <p className="footer-col-title">EXPLORE</p>
-                <ul className="footer-col-list">
-                  <li><a className="footer-link" href="#showcase">Showcase Reel</a></li>
-                  <li><a className="footer-link" href="#craft">How It Gets Built</a></li>
-                  <li><a className="footer-link" href="#flagships">Software Flagships</a></li>
-                  <li><a className="footer-link" href="#industrial">Industrial Archive</a></li>
-                  <li><a className="footer-link" href="#directory">Complete Index (21)</a></li>
-                </ul>
+            <div className="footer-col-links">
+              <div className="footer-link-group">
+                <a className="footer-nav-link" href="https://github.com/eugmars825">GitHub</a>
+                <a className="footer-nav-link" href="https://velabrowser.pages.dev/">Vela Browser</a>
+                <a className="footer-nav-link" href="https://crossmac.pages.dev/">CrossMac</a>
+                <a className="footer-nav-link" href="https://camup-app.pages.dev/">CamUP</a>
+                <a className="footer-nav-link" href="https://agy-uxdsf.pages.dev/">UXdsf</a>
               </div>
-              <div>
-                <p className="footer-col-title">SOURCE</p>
-                <ul className="footer-col-list">
-                  <li><a className="footer-link" href="https://github.com/eugmars825">GitHub Profile</a></li>
-                  <li><a className="footer-link" href="https://github.com/the-shop/mitnc">MITNC-1.0 License</a></li>
-                  <li><a className="footer-link" href="https://crossmac.pages.dev/">CrossMac (MIT)</a></li>
-                  <li><a className="footer-link" href="/robots.txt">robots.txt</a></li>
-                  <li><a className="footer-link" href="#top">Back to top</a></li>
-                </ul>
+              <div className="footer-meta-block">
+                <span className="footer-meta-label">Licenses</span>
+                <a className="footer-nav-link" href="https://github.com/the-shop/mitnc">MITNC-1.0</a>
+                <span className="footer-meta-sub">CrossMac is MIT</span>
               </div>
+            </div>
+
+            <div className="footer-col-search">
+              <p className="footer-search-heading">
+                Search the
+                <br />
+                21-work archive
+              </p>
+              <form className="footer-search-form" onSubmit={handleFooterSearch}>
+                <label htmlFor="footer-search" className="sr-only">
+                  Search projects, CAD, or programming language
+                </label>
+                <input
+                  id="footer-search"
+                  type="search"
+                  className="footer-search-input"
+                  placeholder="Search projects, CAD, Rust..."
+                  value={footerQuery}
+                  onChange={(e) => setFooterQuery(e.target.value)}
+                />
+                <button
+                  type="submit"
+                  className="footer-search-submit"
+                  data-footer-search-submit
+                  aria-label="Search archive"
+                >
+                  <ArrowRightIcon size={18} />
+                </button>
+              </form>
             </div>
           </div>
 
-          <div className="footer-bottom tabular-nums">
-            <span>16 Live Open-Source Sites | 5 Industrial Design Studies</span>
-            <span>Open-source under MITNC-1.0 (CrossMac is MIT).</span>
+          <div className="footer-bottom">
+            <span>Eugene Leung (eugmars825)</span>
+            <span className="tabular-nums">16 Live Cloudflare Pages Sites</span>
+            <a className="footer-bottom-link" href="/robots.txt">robots.txt</a>
+            <button
+              type="button"
+              className="footer-top-btn"
+              data-back-to-top
+              aria-label="Back to top"
+              onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? "auto" : "smooth" })}
+            >
+              <ArrowUpIcon size={18} />
+            </button>
           </div>
         </div>
       </footer>
+
+      {/* Bottom Dark Bar */}
+      <div id="bottom-bar" className="lusion-bottom-bar">
+        <div className="f2-container bottom-bar-inner">
+          <div className="bottom-bar-row">
+            <div>
+              <p className="bottom-bar-eyebrow">KEEP EXPLORING</p>
+              <p className="bottom-bar-title">GITHUB PROFILE</p>
+            </div>
+            <a className="bottom-bar-link" href="https://github.com/eugmars825">
+              <span>OPEN GITHUB</span>
+              <span className="bottom-bar-line" aria-hidden="true" />
+              <ArrowRightIcon size={16} />
+            </a>
+          </div>
+          <CrosshairRow />
+        </div>
+      </div>
 
       {/* Case-Study Lightbox Dialog */}
       <AnimatePresence>
@@ -1616,12 +1479,12 @@ export function App() {
                 <button
                   ref={modalCloseRef}
                   type="button"
-                  className="ctrl-btn"
+                  className="ctrl-pill"
                   data-modal-close
                   aria-label="Close case study dialog"
                   onClick={closeCaseStudy}
                 >
-                  <CloseIcon size={18} />
+                  <CloseIcon size={17} />
                   <span>Close</span>
                 </button>
               </div>
@@ -1653,7 +1516,7 @@ export function App() {
                       <div className="modal-nav-group">
                         <button
                           type="button"
-                          className="ctrl-btn"
+                          className="ctrl-pill"
                           data-plate-prev
                           aria-label="Previous plate"
                           onClick={() => {
@@ -1666,7 +1529,7 @@ export function App() {
                         </button>
                         <button
                           type="button"
-                          className="ctrl-btn"
+                          className="ctrl-pill"
                           data-plate-next
                           aria-label="Next plate"
                           onClick={() => {
@@ -1686,7 +1549,7 @@ export function App() {
                   <h2 id="case-modal-title" className="modal-project-title">
                     {activeWork.title}
                   </h2>
-                  <p className="card-copy">{activeWork.brief}</p>
+                  <p className="modal-brief">{activeWork.brief}</p>
 
                   <dl className="modal-spec-dl">
                     <div className="modal-spec-row">

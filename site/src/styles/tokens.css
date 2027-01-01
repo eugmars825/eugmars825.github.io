@@ -1,77 +1,80 @@
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --surface-recessed: #0e0d0c;
-  --surface-base: #141311;
-  --surface-elevated: #1c1a17;
-  --surface-card: #201d1a;
-  --surface-hover: #292521;
-  --surface-track: #181614;
-
-  --text-primary: #f5f2eb;
-  --text-secondary: #c6bfb5;
-  --text-muted: #9d968c;
-
-  --border-subtle: rgba(245, 242, 235, 0.11);
-  --border-strong: rgba(245, 242, 235, 0.24);
-  --border-control: #7c756c;
-
-  --action-primary: #e65532;
-  --action-primary-hover: #f26b49;
-  --action-primary-active: #de4e2c;
-  --action-primary-text: #120b08;
-  --action-link: #f47b5b;
-  --focus-ring: #f47b5b;
-
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-
-  --font-billboard: "Barlow Condensed", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --band-vermilion-bg: #b83214;
-  --band-vermilion-hover: #9b280e;
-  --band-vermilion-ink: #ffffff;
-  --band-vermilion-muted: #f5f1e8;
-  --band-vermilion-active-bg: #140c09;
-  --band-vermilion-active-ink: #f5f1e8;
-  --band-vermilion-active-accent: #f47b5b;
-
-  --footer-bg: #141210;
-  --footer-ink: #f5f2eb;
-  --footer-muted: #b8b0a5;
-  --footer-link: #f47b5b;
-  --footer-border: rgba(245, 242, 235, 0.16);
-
-  --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.65);
-}
-
 [data-theme="light"] {
   color-scheme: light;
-  --surface-recessed: #eae4d9;
-  --surface-base: #f5f1e8;
-  --surface-elevated: #fbf9f4;
+  --color-off-white: #f0f1fa;
+  --color-white: #ffffff;
+  --color-dark-white: #e4e6ef;
+  --color-black: #000000;
+  --color-grey-blue: #2b2e3a;
+  --color-blue: #1a2ffb;
+  --color-dark-blue: #071bdf;
+  --color-blue-on-dark: #7c93ff;
+  --color-purple: #8832f7;
+  --color-lime: #c1ff00;
+
+  --surface-base: #f0f1fa;
+  --surface-recessed: #e4e6ef;
+  --surface-elevated: #ffffff;
   --surface-card: #ffffff;
-  --surface-hover: #efeae0;
-  --surface-track: #e7e1d5;
+  --surface-hover: #e7e9f5;
 
-  --text-primary: #171411;
-  --text-secondary: #474139;
-  --text-muted: #635b51;
+  --text-primary: #0b0d17;
+  --text-secondary: #3c4052;
+  --text-muted: #54596e;
 
-  --border-subtle: rgba(23, 20, 17, 0.11);
-  --border-strong: rgba(23, 20, 17, 0.24);
-  --border-control: #766d62;
+  --border-subtle: rgba(11, 13, 23, 0.11);
+  --border-strong: rgba(11, 13, 23, 0.22);
+  --border-control: #767b91;
 
-  --action-primary: #b83214;
-  --action-primary-hover: #9b280e;
-  --action-primary-active: #7f1f0a;
+  --action-primary: #1a2ffb;
+  --action-primary-hover: #071bdf;
   --action-primary-text: #ffffff;
-  --action-link: #a62c11;
-  --focus-ring: #b83214;
+  --action-link: #1a2ffb;
+  --focus-ring: #1a2ffb;
 
-  --shadow-modal: 0 24px 56px -16px rgba(23, 20, 17, 0.26);
+  --dark-surface: #000000;
+  --dark-card: #11131e;
+  --dark-hover: #1a1d2e;
+  --dark-text: #ffffff;
+  --dark-secondary: #c2c6dc;
+  --dark-muted: #9499b3;
+  --dark-border: rgba(255, 255, 255, 0.14);
+  --dark-border-strong: rgba(255, 255, 255, 0.28);
+
+  --radius-pill: 999px;
+  --radius-card: 16px;
+  --radius-stage: 20px;
+  --radius-sm: 8px;
+
+  --font-display: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --shadow-modal: 0 28px 72px -18px rgba(0, 0, 0, 0.65);
+  --shadow-menu: 0 24px 60px -18px rgba(11, 13, 23, 0.28);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-base: #06070d;
+  --surface-recessed: #000000;
+  --surface-elevated: #11131e;
+  --surface-card: #11131e;
+  --surface-hover: #1a1d2e;
+
+  --text-primary: #ffffff;
+  --text-secondary: #c2c6dc;
+  --text-muted: #9499b3;
+
+  --border-subtle: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --border-control: #686d85;
+
+  --action-primary: #1a2ffb;
+  --action-primary-hover: #071bdf;
+  --action-primary-text: #ffffff;
+  --action-link: #7c93ff;
+  --focus-ring: #7c93ff;
+
+  --shadow-menu: 0 24px 60px -18px rgba(0, 0, 0, 0.72);
 }
