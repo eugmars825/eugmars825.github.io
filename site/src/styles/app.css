@@ -1,3 +1,7 @@
+:root {
+  --page-h: calc(100vh - 68px);
+}
+
 /* Header (single backdrop-filter element per R-10) */
 .site-header {
   position: sticky;
@@ -7,6 +11,17 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.scroll-progress-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--action-primary);
+  transform-origin: left center;
+  pointer-events: none;
 }
 
 .header-inner {
@@ -384,11 +399,94 @@ section[id] {
   max-width: 56ch;
 }
 
-/* Band 0: Full-Bleed Kinetic Studio Hero */
+/* Right-Edge Vertical Page Pager Rail (desktop >= 1360px) */
+.page-rail {
+  display: none;
+}
+
+@media (min-width: 1360px) and (min-height: 700px) {
+  .page-rail {
+    position: fixed;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .page-rail-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 44px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .page-rail-link:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-control);
+    color: var(--text-primary);
+  }
+
+  .page-rail-link[aria-current="location"] {
+    background: var(--action-primary);
+    border-color: var(--action-primary);
+    color: var(--action-primary-text);
+    font-weight: 700;
+  }
+}
+
+.snap-stops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.snap-stop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+/* Band 0: Full-Bleed Kinetic Studio Hero (Scroll-Driven 4-Plate Stage) */
 .hero-section {
-  padding: 48px 0 40px;
+  position: relative;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-sticky-active {
+  height: calc(var(--page-h) * 4);
+}
+
+.hero-stage {
+  position: relative;
+  z-index: 1;
+  padding: 48px 0 40px;
   overflow-x: clip;
+}
+
+.hero-sticky-active .hero-stage {
+  position: sticky;
+  top: 68px;
+  height: var(--page-h);
+  min-height: var(--page-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 0 18px;
 }
 
 .hero-grid {
@@ -462,11 +560,16 @@ section[id] {
 
 .hero-media-canvas {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
+  max-height: 44vh;
   width: 100%;
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: var(--surface-recessed);
+}
+
+.hero-media-canvas.is-banner {
+  background: #12100e;
 }
 
 .hero-media-canvas img {
@@ -474,6 +577,24 @@ section[id] {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.hero-media-canvas.is-banner img {
+  object-fit: contain;
+}
+
+.hero-progress-wrap {
+  width: 100%;
+  height: 2px;
+  background: var(--border-strong);
+  overflow: hidden;
+}
+
+.hero-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: var(--action-primary);
+  transform-origin: left center;
 }
 
 .hero-caption-bar {
@@ -559,12 +680,17 @@ section[id] {
 }
 
 .hero-spec-table {
-  margin: 40px 0 0;
-  padding-top: 18px;
+  margin: 34px 0 0;
+  padding-top: 16px;
   border-top: 1px solid var(--border-strong);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px 24px;
+}
+
+.hero-sticky-active .hero-spec-table {
+  margin-top: 22px;
+  padding-top: 14px;
 }
 
 .hero-spec-cell dt {
@@ -591,20 +717,24 @@ section[id] {
 }
 
 .reel-sticky-active {
-  height: 250vh;
+  height: calc(var(--page-h) * 3);
 }
 
 .reel-stage {
+  position: relative;
+  z-index: 1;
   padding: 72px 0;
+  overflow-x: clip;
 }
 
 .reel-sticky-active .reel-stage {
   position: sticky;
   top: 68px;
-  min-height: calc(100vh - 68px);
+  height: var(--page-h);
+  min-height: var(--page-h);
   display: flex;
   align-items: center;
-  padding: 40px 0;
+  padding: 28px 0;
 }
 
 .reel-inner {
@@ -634,9 +764,23 @@ section[id] {
   transform-origin: left center;
 }
 
+.reel-chapters-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .reel-chapters {
   display: flex;
   gap: 8px;
+}
+
+.scroll-cue-label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
 }
 
 .reel-chapter-btn {
@@ -769,12 +913,48 @@ section[id] {
   height: 100%;
 }
 
-/* Band 2: Full-Bleed Studio Vermilion Craft & Accordion Band */
+/* Band 2: Full-Bleed Studio Vermilion Craft & Scroll-Driven Accordion Band */
 .vermilion-band {
+  position: relative;
   background: var(--band-vermilion-bg);
   color: var(--band-vermilion-ink);
-  padding: 88px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.craft-sticky-active {
+  height: calc(var(--page-h) * 3);
+}
+
+.craft-stage {
+  position: relative;
+  z-index: 1;
+  padding: 88px 0;
+  overflow-x: clip;
+}
+
+.craft-sticky-active .craft-stage {
+  position: sticky;
+  top: 68px;
+  height: var(--page-h);
+  min-height: var(--page-h);
+  display: flex;
+  align-items: center;
+  padding: 28px 0;
+}
+
+.craft-progress-wrap {
+  width: 100%;
+  height: 2px;
+  background: rgba(245, 241, 232, 0.25);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.craft-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: var(--band-vermilion-muted);
+  transform-origin: left center;
 }
 
 .vermilion-head {
@@ -941,16 +1121,18 @@ section[id] {
 }
 
 .craft-visual-frame {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
+  max-height: 48vh;
+  width: 100%;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 2px solid var(--band-vermilion-muted);
   background: var(--band-vermilion-active-bg);
-  transform: rotate(-2deg);
+  will-change: transform;
 }
 
-.craft-visual-frame.is-banner {
-  aspect-ratio: 2 / 1;
+.craft-visual-frame.is-banner img {
+  object-fit: contain;
 }
 
 .craft-visual-frame img {
@@ -971,6 +1153,12 @@ section[id] {
 /* Band 3: Interactive Rotated Spec & Material Cloud */
 .toolkit-band {
   background: var(--surface-base);
+  overflow-x: clip;
+}
+
+.spec-pill-drift {
+  display: inline-flex;
+  will-change: transform;
 }
 
 .spec-cloud {
@@ -1952,11 +2140,13 @@ section[id] {
   .menu-label {
     display: none;
   }
-  .band,
-  .vermilion-band {
+  .band {
     padding: 56px 0;
   }
-  .hero-section {
+  .craft-stage {
+    padding: 56px 0;
+  }
+  .hero-stage {
     padding: 32px 0 36px;
   }
   .hero-specimen-rail {
@@ -1999,23 +2189,89 @@ section[id] {
   }
 }
 
-@media (max-height: 620px) {
-  .reel-sticky-active {
+@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 68px;
+  }
+
+  .snap-stop {
+    scroll-snap-align: start;
+  }
+
+  #toolkit,
+  #flagships,
+  #industrial,
+  #directory,
+  #background,
+  .site-footer {
+    min-height: var(--page-h);
+    scroll-snap-align: start;
+    scroll-margin-top: 68px;
+  }
+
+  #toolkit,
+  .site-footer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 1023px), (max-height: 699px) {
+  html {
+    scroll-snap-type: none;
+  }
+  .hero-sticky-active,
+  .reel-sticky-active,
+  .craft-sticky-active {
     height: auto;
   }
-  .reel-sticky-active .reel-stage {
+  .hero-sticky-active .hero-stage,
+  .reel-sticky-active .reel-stage,
+  .craft-sticky-active .craft-stage {
     position: static;
+    height: auto;
     min-height: 0;
+  }
+  #toolkit,
+  #flagships,
+  #industrial,
+  #directory,
+  #background,
+  .site-footer {
+    min-height: 0;
+    height: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reel-sticky-active {
+  html {
+    scroll-snap-type: none;
+  }
+  .scroll-progress-line {
+    display: none;
+  }
+  .hero-sticky-active,
+  .reel-sticky-active,
+  .craft-sticky-active {
     height: auto;
   }
-  .reel-sticky-active .reel-stage {
+  .hero-sticky-active .hero-stage,
+  .reel-sticky-active .reel-stage,
+  .craft-sticky-active .craft-stage {
     position: static;
+    height: auto;
     min-height: 0;
+  }
+  #toolkit,
+  #flagships,
+  #industrial,
+  #directory,
+  #background,
+  .site-footer {
+    min-height: 0;
+    height: auto;
   }
   .spec-pill {
     transform: none;

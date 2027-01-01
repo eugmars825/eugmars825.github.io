@@ -82,17 +82,17 @@ const HERO_SPECIMENS: HeroSpecimen[] = [
     workId: "envy-v2",
   },
   {
-    id: "spacev",
+    id: "crossmac",
     num: "03",
-    label: "Space V",
-    title: "LEGO Space V (79130)",
-    meta: "SolidWorks + KeyShot | 2021 | CSWA",
-    src: "./media/portfolio/spacev-hero.webp",
-    alt: "KeyShot 3D render of red and dark grey LEGO Space V Mars rover on coastal sand at sunset",
-    width: 1191,
-    height: 839,
-    kind: "industrial",
-    workId: "space-v",
+    label: "CrossMac",
+    title: "CrossMac",
+    meta: "Desktop App | C++ | Live Site",
+    src: "./media/flagships/crossmac-preview.webp",
+    alt: "CrossMac Windows 11 desktop banner showing Mode 1 Zero-VM native bottles and Mode 2 built-in macOS engine",
+    width: 1280,
+    height: 640,
+    kind: "software",
+    href: "https://crossmac.pages.dev/",
   },
   {
     id: "vela",
@@ -169,6 +169,17 @@ const DRAWER_LINKS: DrawerLink[] = [
   },
 ];
 
+const PAGE_SECTIONS = [
+  { id: "top", num: "01", label: "Hero" },
+  { id: "showcase", num: "02", label: "Showcase" },
+  { id: "craft", num: "03", label: "Craft" },
+  { id: "toolkit", num: "04", label: "Toolchain" },
+  { id: "flagships", num: "05", label: "Software" },
+  { id: "industrial", num: "06", label: "Industrial" },
+  { id: "directory", num: "07", label: "Index (21)" },
+  { id: "background", num: "08", label: "Background" },
+] as const;
+
 const FILTER_TABS: { id: FilterCategoryId; label: string }[] = [
   { id: "all", label: "All (21)" },
   { id: "industrial", label: "Industrial (5)" },
@@ -239,7 +250,8 @@ export function App() {
   const [activePillLabel, setActivePillLabel] = useState<string | null>(null);
   const [specimenIdx, setSpecimenIdx] = useState(0);
   const [activeAct, setActiveAct] = useState(0);
-  const [isStickyReel, setIsStickyReel] = useState(false);
+  const [isStickyScroll, setIsStickyScroll] = useState(false);
+  const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [expandedCraftId, setExpandedCraftId] = useState<CraftAccordionItem["id"]>("hardware");
   const [activeWorkId, setActiveWorkId] = useState<string | null>(null);
   const [plateIdx, setPlateIdx] = useState(0);
@@ -249,41 +261,89 @@ export function App() {
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const modalTriggerRef = useRef<HTMLButtonElement | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const modalImgWrapRef = useRef<HTMLDivElement>(null);
+  const wheelLockRef = useRef(0);
   const heroRef = useRef<HTMLElement>(null);
   const reelRef = useRef<HTMLElement>(null);
+  const craftRef = useRef<HTMLElement>(null);
+  const toolkitRef = useRef<HTMLElement>(null);
   const directoryRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress: pageScrollProgress } = useScroll();
 
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroRef,
-    offset: ["start start", "end start"],
+    offset: ["start 68px", "end end"],
   });
-  const heroMediaY = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [0, 0] : [0, 34]);
-  const heroMediaScale = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.035]);
+  const heroMediaY = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [0, 0] : [0, -14]);
+  const heroMediaScale = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.02]);
 
   const { scrollYProgress: reelProgress } = useScroll({
     target: reelRef,
-    offset: ["start start", "end end"],
+    offset: ["start 68px", "end end"],
   });
   const reelPlateAY = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [20, -28]);
   const reelPlateBY = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [42, -46]);
   const reelPlateARotate = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-1.8, 0.8]);
   const reelPlateBRotate = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [2.4, -1.6]);
 
+  const { scrollYProgress: craftProgress } = useScroll({
+    target: craftRef,
+    offset: ["start 68px", "end end"],
+  });
+  const craftVisualY = useTransform(craftProgress, [0, 1], shouldReduceMotion ? [0, 0] : [16, -16]);
+  const craftVisualRotate = useTransform(craftProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-2.6, 1.4]);
+
+  const { scrollYProgress: toolkitProgress } = useScroll({
+    target: toolkitRef,
+    offset: ["start end", "end start"],
+  });
+  const pillDriftEven = useTransform(toolkitProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-12, 12]);
+  const pillDriftOdd = useTransform(toolkitProgress, [0, 1], shouldReduceMotion ? [0, 0] : [12, -12]);
+
+  useMotionValueEvent(heroProgress, "change", (latest) => {
+    if (!isStickyScroll) return;
+    const nextIdx = latest < 0.17 ? 0 : latest < 0.5 ? 1 : latest < 0.83 ? 2 : 3;
+    if (nextIdx !== specimenIdx) setSpecimenIdx(nextIdx);
+  });
+
   useMotionValueEvent(reelProgress, "change", (latest) => {
-    if (!isStickyReel) return;
-    if (latest < 0.34) {
-      if (activeAct !== 0) setActiveAct(0);
-    } else if (latest < 0.68) {
-      if (activeAct !== 1) setActiveAct(1);
-    } else if (activeAct !== 2) {
-      setActiveAct(2);
-    }
+    if (!isStickyScroll) return;
+    const nextAct = latest < 0.25 ? 0 : latest < 0.75 ? 1 : 2;
+    if (nextAct !== activeAct) setActiveAct(nextAct);
+  });
+
+  useMotionValueEvent(craftProgress, "change", (latest) => {
+    if (!isStickyScroll) return;
+    const nextId: CraftAccordionItem["id"] =
+      latest < 0.25 ? "hardware" : latest < 0.75 ? "desktop" : "systems";
+    if (nextId !== expandedCraftId) setExpandedCraftId(nextId);
   });
 
   useEffect(() => {
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return undefined;
+    const els = PAGE_SECTIONS.map((s) => document.getElementById(s.id)).filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    if (els.length === 0) return undefined;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSectionId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-42% 0px -42% 0px", threshold: 0 }
+    );
+    for (const el of els) obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 621px)");
-    const update = () => setIsStickyReel(mq.matches && !shouldReduceMotion);
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 700px)");
+    const update = () => setIsStickyScroll(mq.matches && !shouldReduceMotion);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
@@ -291,8 +351,11 @@ export function App() {
 
   const activeSpecimen = HERO_SPECIMENS[specimenIdx] ?? HERO_SPECIMENS[0];
   const currentAct = REEL_ACTS[activeAct] ?? REEL_ACTS[0];
-  const activeCraftItem =
-    CRAFT_ACCORDION.find((item) => item.id === expandedCraftId) ?? CRAFT_ACCORDION[0];
+  const activeCraftIdx = Math.max(
+    0,
+    CRAFT_ACCORDION.findIndex((item) => item.id === expandedCraftId)
+  );
+  const activeCraftItem = CRAFT_ACCORDION[activeCraftIdx] ?? CRAFT_ACCORDION[0];
   const activeDrawerLink = DRAWER_LINKS[drawerPreviewIdx] ?? DRAWER_LINKS[0];
 
   const activeWork = activeWorkId
@@ -348,6 +411,42 @@ export function App() {
     return undefined;
   }, [drawerOpen]);
 
+  useEffect(() => {
+    const el = modalImgWrapRef.current;
+    if (!el || !activeWork || activeWork.plates.length <= 1) return undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 20) return;
+      const now = Date.now();
+      const total = activeWork.plates.length;
+      if (e.deltaY > 0 && plateIdx < total - 1) {
+        e.preventDefault();
+        if (now - wheelLockRef.current < 260) return;
+        wheelLockRef.current = now;
+        setImgLoadError(false);
+        setPlateIdx((i) => Math.min(total - 1, i + 1));
+      } else if (e.deltaY < 0 && plateIdx > 0) {
+        e.preventDefault();
+        if (now - wheelLockRef.current < 260) return;
+        wheelLockRef.current = now;
+        setImgLoadError(false);
+        setPlateIdx((i) => Math.max(0, i - 1));
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [activeWork, plateIdx]);
+
+  const scrollSectionToFrac = (refEl: HTMLElement | null, frac: number) => {
+    if (!refEl) return;
+    const pageH = Math.max(1, window.innerHeight - 68);
+    const scrollable = Math.max(0, refEl.offsetHeight - pageH);
+    const top = window.scrollY + refEl.getBoundingClientRect().top - 68;
+    window.scrollTo({
+      top: Math.max(0, top + scrollable * frac),
+      behavior: "instant" as ScrollBehavior,
+    });
+  };
+
   const openCaseStudy = (id: string, triggerEl: HTMLButtonElement | null) => {
     modalTriggerRef.current = triggerEl;
     setPlateIdx(0);
@@ -365,17 +464,24 @@ export function App() {
     menuBtnRef.current?.focus();
   };
 
+  const handleHeroSpecimen = (idx: number) => {
+    setSpecimenIdx(idx);
+    if (isStickyScroll) {
+      scrollSectionToFrac(heroRef.current, idx / (HERO_SPECIMENS.length - 1));
+    }
+  };
+
   const handleReelChapter = (idx: number) => {
     setActiveAct(idx);
-    if (isStickyReel && reelRef.current) {
-      const rect = reelRef.current.getBoundingClientRect();
-      const top = window.scrollY + rect.top;
-      const scrollable = Math.max(0, reelRef.current.offsetHeight - window.innerHeight);
-      const frac = idx === 0 ? 0.05 : idx === 1 ? 0.5 : 0.92;
-      window.scrollTo({
-        top: top + scrollable * frac,
-        behavior: "auto",
-      });
+    if (isStickyScroll) {
+      scrollSectionToFrac(reelRef.current, idx / (REEL_ACTS.length - 1));
+    }
+  };
+
+  const handleCraftSelect = (id: CraftAccordionItem["id"], idx: number) => {
+    setExpandedCraftId(id);
+    if (isStickyScroll) {
+      scrollSectionToFrac(craftRef.current, idx / (CRAFT_ACCORDION.length - 1));
     }
   };
 
@@ -463,6 +569,11 @@ export function App() {
             </button>
           </div>
         </div>
+        <motion.div
+          className="scroll-progress-line"
+          style={{ scaleX: pageScrollProgress }}
+          aria-hidden="true"
+        />
       </header>
 
       {/* Full-Screen Studio Navigation Drawer */}
@@ -548,34 +659,70 @@ export function App() {
         )}
       </AnimatePresence>
 
-      <main id="main-content">
-        {/* Band 0: Full-Bleed Kinetic Studio Hero */}
-        <section id="top" ref={heroRef} className="hero-section">
-          <div className="f2-container hero-grid">
-            <div className="hero-copy-col">
-              <h1 className="hero-title">
-                <span>PHYSICAL</span>
-                <span>HARDWARE</span>
-                <span className="hero-title-mixed">
-                  <em>open-source</em> SOFTWARE.
-                </span>
-              </h1>
-              <p className="hero-lede">
-                Eugene Leung (eugmars825) designs physical hardware in SolidWorks and KeyShot and builds cross-platform desktop apps, Hong Kong transit and cinema PWAs, and developer tooling.
-              </p>
-              <div className="hero-cta-row">
-                <a className="btn-primary" href="#industrial">Inspect Industrial Archive</a>
-                <a className="btn-secondary" href="#directory">Browse All 21 Works</a>
-              </div>
-            </div>
+      <nav className="page-rail" aria-label="Page sections">
+        {PAGE_SECTIONS.map((sec) => {
+          const isCurrent = activeSectionId === sec.id;
+          return (
+            <a
+              key={sec.id}
+              href={`#${sec.id}`}
+              className="page-rail-link tabular-nums"
+              data-rail-link={sec.id}
+              aria-label={`Jump to ${sec.label}`}
+              aria-current={isCurrent ? "location" : undefined}
+              title={sec.label}
+            >
+              {sec.num}
+            </a>
+          );
+        })}
+      </nav>
 
-            <div className="hero-stage-col" data-hero-specimen>
-              <motion.div
-                className="hero-media-float"
-                style={{ y: heroMediaY, scale: heroMediaScale }}
-              >
-                <div className="hero-media-canvas">
-                  <AnimatePresence mode="wait">
+      <main id="main-content">
+        {/* Band 0: Full-Bleed Kinetic Studio Hero (Scroll-Driven 4-Plate Stage) */}
+        <section
+          id="top"
+          ref={heroRef}
+          className={`hero-section${isStickyScroll ? " hero-sticky-active" : ""}`}
+        >
+          {isStickyScroll && (
+            <div className="snap-stops" aria-hidden="true">
+              {HERO_SPECIMENS.map((item, idx) => (
+                <span
+                  key={item.id}
+                  className="snap-stop"
+                  style={{ top: `calc(var(--page-h) * ${idx})` }}
+                />
+              ))}
+            </div>
+          )}
+          <div className="hero-stage">
+            <div className="f2-container hero-grid">
+              <div className="hero-copy-col">
+                <h1 className="hero-title">
+                  <span>PHYSICAL</span>
+                  <span>HARDWARE</span>
+                  <span className="hero-title-mixed">
+                    <em>open-source</em> SOFTWARE.
+                  </span>
+                </h1>
+                <p className="hero-lede">
+                  Eugene Leung (eugmars825) designs physical hardware in SolidWorks and KeyShot and builds cross-platform desktop apps, Hong Kong transit and cinema PWAs, and developer tooling.
+                </p>
+                <div className="hero-cta-row">
+                  <a className="btn-primary" href="#industrial">Inspect Industrial Archive</a>
+                  <a className="btn-secondary" href="#directory">Browse All 21 Works</a>
+                </div>
+              </div>
+
+              <div className="hero-stage-col" data-hero-specimen>
+                <motion.div
+                  className="hero-media-float"
+                  style={{ y: heroMediaY, scale: heroMediaScale }}
+                >
+                  <div
+                    className={`hero-media-canvas${activeSpecimen.width / activeSpecimen.height >= 1.8 ? " is-banner" : ""}`}
+                  >
                     <motion.img
                       key={activeSpecimen.id}
                       src={activeSpecimen.src}
@@ -583,79 +730,90 @@ export function App() {
                       width={activeSpecimen.width}
                       height={activeSpecimen.height}
                       fetchPriority={specimenIdx === 0 ? "high" : undefined}
-                      initial={{ opacity: 0.2 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0.2 }}
-                      transition={{ duration: 0.2, ease: easeOut }}
+                      initial={{ opacity: 0.45, scale: 1.015 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.18, ease: easeOut }}
                     />
-                  </AnimatePresence>
-                </div>
-              </motion.div>
+                  </div>
+                </motion.div>
 
-              <div className="hero-caption-bar">
-                <div>
-                  <p className="hero-specimen-meta tabular-nums">
-                    {activeSpecimen.num} / 0{HERO_SPECIMENS.length} | {activeSpecimen.meta}
-                  </p>
-                  <p className="hero-specimen-title">{activeSpecimen.title}</p>
+                <div className="hero-caption-bar">
+                  <div>
+                    <p className="hero-specimen-meta tabular-nums">
+                      {activeSpecimen.num} / 0{HERO_SPECIMENS.length} | {activeSpecimen.meta}
+                      {isStickyScroll ? " | SCROLL" : ""}
+                    </p>
+                    <p className="hero-specimen-title">{activeSpecimen.title}</p>
+                  </div>
+                  {activeSpecimen.kind === "industrial" && activeSpecimen.workId ? (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      data-specimen-action
+                      onClick={(e) => openCaseStudy(activeSpecimen.workId!, e.currentTarget)}
+                    >
+                      Inspect Study
+                    </button>
+                  ) : (
+                    <a
+                      className="btn-secondary"
+                      data-specimen-action
+                      href={activeSpecimen.href}
+                    >
+                      Open Live Site
+                    </a>
+                  )}
                 </div>
-                {activeSpecimen.kind === "industrial" && activeSpecimen.workId ? (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    data-specimen-action
-                    onClick={(e) => openCaseStudy(activeSpecimen.workId!, e.currentTarget)}
-                  >
-                    Inspect Study
-                  </button>
-                ) : (
-                  <a
-                    className="btn-secondary"
-                    data-specimen-action
-                    href={activeSpecimen.href}
-                  >
-                    Open Live Site
-                  </a>
-                )}
-              </div>
 
-              <div className="hero-specimen-rail" role="group" aria-label="Featured studio plates">
-                {HERO_SPECIMENS.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="hero-specimen-btn"
-                    data-specimen-btn={item.id}
-                    aria-pressed={idx === specimenIdx}
-                    onClick={() => setSpecimenIdx(idx)}
-                  >
-                    <span className="tabular-nums">{item.num}</span>
-                    <span>{item.label}</span>
-                  </button>
-                ))}
+                <div className="hero-progress-wrap" aria-hidden="true">
+                  <motion.div
+                    className="hero-progress-bar"
+                    style={{
+                      scaleX: isStickyScroll
+                        ? heroProgress
+                        : (specimenIdx + 1) / HERO_SPECIMENS.length,
+                    }}
+                  />
+                </div>
+
+                <div className="hero-specimen-rail" role="group" aria-label="Featured studio plates">
+                  {HERO_SPECIMENS.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="hero-specimen-btn"
+                      data-specimen-btn={item.id}
+                      aria-pressed={idx === specimenIdx}
+                      onClick={() => handleHeroSpecimen(idx)}
+                    >
+                      <span className="tabular-nums">{item.num}</span>
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="f2-container">
-            <dl className="hero-spec-table tabular-nums">
-              <div className="hero-spec-cell">
-                <dt>LIVE SITES</dt>
-                <dd>16</dd>
-              </div>
-              <div className="hero-spec-cell">
-                <dt>HARDWARE STUDIES</dt>
-                <dd>05</dd>
-              </div>
-              <div className="hero-spec-cell">
-                <dt>CAD CERT</dt>
-                <dd>CSWA 2021</dd>
-              </div>
-              <div className="hero-spec-cell">
-                <dt>TRAINING</dt>
-                <dd>HKDI / BCU</dd>
-              </div>
-            </dl>
+            <div className="f2-container">
+              <dl className="hero-spec-table tabular-nums">
+                <div className="hero-spec-cell">
+                  <dt>LIVE SITES</dt>
+                  <dd>16</dd>
+                </div>
+                <div className="hero-spec-cell">
+                  <dt>HARDWARE STUDIES</dt>
+                  <dd>05</dd>
+                </div>
+                <div className="hero-spec-cell">
+                  <dt>CAD CERT</dt>
+                  <dd>CSWA 2021</dd>
+                </div>
+                <div className="hero-spec-cell">
+                  <dt>TRAINING</dt>
+                  <dd>HKDI / BCU</dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </section>
 
@@ -663,8 +821,19 @@ export function App() {
         <section
           id="showcase"
           ref={reelRef}
-          className={`reel-section${isStickyReel ? " reel-sticky-active" : ""}`}
+          className={`reel-section${isStickyScroll ? " reel-sticky-active" : ""}`}
         >
+          {isStickyScroll && (
+            <div className="snap-stops" aria-hidden="true">
+              {REEL_ACTS.map((act, idx) => (
+                <span
+                  key={act.id}
+                  className="snap-stop"
+                  style={{ top: `calc(var(--page-h) * ${idx})` }}
+                />
+              ))}
+            </div>
+          )}
           <div className="reel-stage">
             <div className="f2-container reel-inner">
               <div className="reel-left">
@@ -672,24 +841,31 @@ export function App() {
                   <motion.div
                     className="reel-progress-bar"
                     style={{
-                      scaleX: isStickyReel ? reelProgress : (activeAct + 1) / REEL_ACTS.length,
+                      scaleX: isStickyScroll ? reelProgress : (activeAct + 1) / REEL_ACTS.length,
                     }}
                   />
                 </div>
 
-                <div className="reel-chapters" role="group" aria-label="Showcase chapters">
-                  {REEL_ACTS.map((act, idx) => (
-                    <button
-                      key={act.id}
-                      type="button"
-                      className="reel-chapter-btn tabular-nums"
-                      data-reel-chapter={idx}
-                      aria-pressed={activeAct === idx}
-                      onClick={() => handleReelChapter(idx)}
-                    >
-                      {act.num}
-                    </button>
-                  ))}
+                <div className="reel-chapters-row">
+                  <div className="reel-chapters" role="group" aria-label="Showcase chapters">
+                    {REEL_ACTS.map((act, idx) => (
+                      <button
+                        key={act.id}
+                        type="button"
+                        className="reel-chapter-btn tabular-nums"
+                        data-reel-chapter={idx}
+                        aria-pressed={activeAct === idx}
+                        onClick={() => handleReelChapter(idx)}
+                      >
+                        {act.num}
+                      </button>
+                    ))}
+                  </div>
+                  {isStickyScroll && (
+                    <span className="scroll-cue-label tabular-nums">
+                      SCROLL 0{activeAct + 1} / 0{REEL_ACTS.length}
+                    </span>
+                  )}
                 </div>
 
                 <motion.div
@@ -761,81 +937,111 @@ export function App() {
           </div>
         </section>
 
-        {/* Band 2: Full-Bleed Studio Vermilion Craft & Accordion Band */}
-        <section id="craft" className="vermilion-band">
-          <div className="f2-container">
-            <div className="vermilion-head">
-              <p className="vermilion-index tabular-nums">01A / HOW WORK GETS BUILT</p>
-              <h2 className="vermilion-title">THREE WAYS THINGS GET BUILT</h2>
+        {/* Band 2: Full-Bleed Studio Vermilion Craft & Scroll-Driven Accordion Band */}
+        <section
+          id="craft"
+          ref={craftRef}
+          className={`vermilion-band${isStickyScroll ? " craft-sticky-active" : ""}`}
+        >
+          {isStickyScroll && (
+            <div className="snap-stops" aria-hidden="true">
+              {CRAFT_ACCORDION.map((item, idx) => (
+                <span
+                  key={item.id}
+                  className="snap-stop"
+                  style={{ top: `calc(var(--page-h) * ${idx})` }}
+                />
+              ))}
             </div>
-
-            <div className="vermilion-grid">
-              <div className="craft-accordion">
-                {CRAFT_ACCORDION.map((item) => {
-                  const isOpen = expandedCraftId === item.id;
-                  const panelId = `craft-panel-${item.id}`;
-                  return (
-                    <div
-                      key={item.id}
-                      className={`craft-item${isOpen ? " is-open" : ""}`}
-                    >
-                      <button
-                        type="button"
-                        className="craft-trigger"
-                        data-craft-acc={item.id}
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        onClick={() => setExpandedCraftId(item.id)}
-                      >
-                        <span className="craft-trigger-left">
-                          <span className="craft-trigger-index tabular-nums">{item.index}</span>
-                          <span className="craft-trigger-title">{item.title}</span>
-                        </span>
-                        <span className="craft-trigger-icon" aria-hidden="true">
-                          {isOpen ? <MinusIcon size={20} /> : <PlusIcon size={20} />}
-                        </span>
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            id={panelId}
-                            className="craft-panel"
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.22, ease: easeOut }}
-                          >
-                            <div className="craft-panel-inner">
-                              <p className="craft-metric tabular-nums">{item.metric}</p>
-                              <p className="craft-body">{item.body}</p>
-                              <div>
-                                {item.actionType === "modal" ? (
-                                  <button
-                                    type="button"
-                                    className="craft-action-btn"
-                                    onClick={(e) => openCaseStudy(item.actionTarget, e.currentTarget)}
-                                  >
-                                    {item.actionLabel}
-                                  </button>
-                                ) : (
-                                  <a className="craft-action-btn" href={item.actionTarget}>
-                                    {item.actionLabel}
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
+          )}
+          <div className="craft-stage">
+            <div className="f2-container">
+              <div className="vermilion-head">
+                <p className="vermilion-index tabular-nums">
+                  01A / HOW WORK GETS BUILT{isStickyScroll ? " | SCROLL" : ""}
+                </p>
+                <h2 className="vermilion-title">THREE WAYS THINGS GET BUILT</h2>
               </div>
 
-              <div className="craft-visual-col">
-                <div className={`craft-visual-frame${activeCraftItem.plate.width / activeCraftItem.plate.height >= 1.8 ? " is-banner" : ""}`}>
-                  <AnimatePresence mode="wait">
+              <div className="vermilion-grid">
+                <div className="craft-accordion">
+                  <div className="craft-progress-wrap" aria-hidden="true">
+                    <motion.div
+                      className="craft-progress-bar"
+                      style={{
+                        scaleX: isStickyScroll
+                          ? craftProgress
+                          : (activeCraftIdx + 1) / CRAFT_ACCORDION.length,
+                      }}
+                    />
+                  </div>
+                  {CRAFT_ACCORDION.map((item, idx) => {
+                    const isOpen = expandedCraftId === item.id;
+                    const panelId = `craft-panel-${item.id}`;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`craft-item${isOpen ? " is-open" : ""}`}
+                      >
+                        <button
+                          type="button"
+                          className="craft-trigger"
+                          data-craft-acc={item.id}
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => handleCraftSelect(item.id, idx)}
+                        >
+                          <span className="craft-trigger-left">
+                            <span className="craft-trigger-index tabular-nums">{item.index}</span>
+                            <span className="craft-trigger-title">{item.title}</span>
+                          </span>
+                          <span className="craft-trigger-icon" aria-hidden="true">
+                            {isOpen ? <MinusIcon size={20} /> : <PlusIcon size={20} />}
+                          </span>
+                        </button>
+
+                        <AnimatePresence initial={false}>
+                          {isOpen && (
+                            <motion.div
+                              id={panelId}
+                              className="craft-panel"
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.22, ease: easeOut }}
+                            >
+                              <div className="craft-panel-inner">
+                                <p className="craft-metric tabular-nums">{item.metric}</p>
+                                <p className="craft-body">{item.body}</p>
+                                <div>
+                                  {item.actionType === "modal" ? (
+                                    <button
+                                      type="button"
+                                      className="craft-action-btn"
+                                      onClick={(e) => openCaseStudy(item.actionTarget, e.currentTarget)}
+                                    >
+                                      {item.actionLabel}
+                                    </button>
+                                  ) : (
+                                    <a className="craft-action-btn" href={item.actionTarget}>
+                                      {item.actionLabel}
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="craft-visual-col">
+                  <motion.div
+                    className={`craft-visual-frame${activeCraftItem.plate.width / activeCraftItem.plate.height >= 1.8 ? " is-banner" : ""}`}
+                    style={{ y: craftVisualY, rotate: craftVisualRotate }}
+                  >
                     <motion.img
                       key={activeCraftItem.plate.src}
                       src={activeCraftItem.plate.src}
@@ -843,23 +1049,22 @@ export function App() {
                       width={activeCraftItem.plate.width}
                       height={activeCraftItem.plate.height}
                       loading="lazy"
-                      initial={{ opacity: 0.2, scale: 0.985 }}
+                      initial={{ opacity: 0.45, scale: 1.015 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0.2 }}
-                      transition={{ duration: 0.22, ease: easeOut }}
+                      transition={{ duration: 0.18, ease: easeOut }}
                     />
-                  </AnimatePresence>
+                  </motion.div>
+                  <p className="craft-visual-caption tabular-nums">
+                    {activeCraftItem.index} / {activeCraftItem.title} | {activeCraftItem.metric}
+                  </p>
                 </div>
-                <p className="craft-visual-caption tabular-nums">
-                  {activeCraftItem.index} / {activeCraftItem.title} | {activeCraftItem.metric}
-                </p>
               </div>
             </div>
           </div>
         </section>
 
         {/* Band 3: Interactive Rotated Spec & Material Cloud */}
-        <section id="toolkit" className="band toolkit-band">
+        <section id="toolkit" ref={toolkitRef} className="band toolkit-band">
           <div className="f2-container">
             <div className="section-header">
               <div>
@@ -872,17 +1077,22 @@ export function App() {
             </div>
 
             <div className="spec-cloud" role="group" aria-label="Filter portfolio by tool or discipline">
-              {SPEC_PILLS.map((pill) => (
-                <button
+              {SPEC_PILLS.map((pill, idx) => (
+                <motion.span
                   key={pill.label}
-                  type="button"
-                  className={`spec-pill${pill.shape === "circle" ? " spec-pill-circle" : ""}`}
-                  data-spec-pill={pill.label}
-                  style={{ ["--pill-tilt" as string]: `${pill.tilt}deg` }}
-                  onClick={() => handleSpecPill(pill)}
+                  className="spec-pill-drift"
+                  style={{ x: idx % 2 === 0 ? pillDriftEven : pillDriftOdd }}
                 >
-                  {pill.label}
-                </button>
+                  <button
+                    type="button"
+                    className={`spec-pill${pill.shape === "circle" ? " spec-pill-circle" : ""}`}
+                    data-spec-pill={pill.label}
+                    style={{ ["--pill-tilt" as string]: `${pill.tilt}deg` }}
+                    onClick={() => handleSpecPill(pill)}
+                  >
+                    {pill.label}
+                  </button>
+                </motion.span>
               ))}
             </div>
           </div>
@@ -1321,7 +1531,7 @@ export function App() {
 
               <div className="modal-content">
                 <div className="modal-gallery">
-                  <div className="modal-img-wrap">
+                  <div className="modal-img-wrap" ref={modalImgWrapRef}>
                     {imgLoadError ? (
                       <div className="modal-img-error">
                         Unable to load plate image. Use Next/Previous or close and retry.
@@ -1338,7 +1548,10 @@ export function App() {
                     )}
                   </div>
                   <div className="modal-gallery-bar">
-                    <p className="modal-caption">{activePlate.caption}</p>
+                    <p className="modal-caption">
+                      {activePlate.caption}
+                      {activeWork.plates.length > 1 ? " Scroll or use Prev / Next." : ""}
+                    </p>
                     {activeWork.plates.length > 1 && (
                       <div className="modal-nav-group">
                         <button
