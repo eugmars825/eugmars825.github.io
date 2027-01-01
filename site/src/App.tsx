@@ -240,7 +240,12 @@ type IndexEntry =
       name: string;
       category: string;
       meta: string;
+      tagLine: string;
       desc: string;
+      previewSrc: string;
+      previewAlt: string;
+      previewWidth: number;
+      previewHeight: number;
       siteUrl: string;
       repoUrl: string;
       group: 0 | 1 | 2 | 3;
@@ -251,7 +256,12 @@ type IndexEntry =
       name: string;
       category: "industrial";
       meta: string;
+      tagLine: string;
       desc: string;
+      previewSrc: string;
+      previewAlt: string;
+      previewWidth: number;
+      previewHeight: number;
       work: IndustrialWork;
       group: 4;
     };
@@ -263,7 +273,12 @@ const ALL_ENTRIES: IndexEntry[] = [
     name: w.title,
     category: "industrial",
     meta: `Industrial Design | ${w.year} | ${w.context}`,
+    tagLine: `INDUSTRIAL · ${w.year}`,
     desc: w.summary,
+    previewSrc: w.plates[0].src,
+    previewAlt: w.plates[0].alt,
+    previewWidth: w.plates[0].width,
+    previewHeight: w.plates[0].height,
     work: w,
     group: 4,
   })),
@@ -273,7 +288,12 @@ const ALL_ENTRIES: IndexEntry[] = [
     name: p.name,
     category: p.category,
     meta: `${p.category} | ${p.lang} | ${p.license}`,
+    tagLine: `${p.category.toUpperCase()} · ${p.lang.toUpperCase()}`,
     desc: p.desc,
+    previewSrc: p.previewSrc,
+    previewAlt: p.previewAlt,
+    previewWidth: p.previewWidth,
+    previewHeight: p.previewHeight,
     siteUrl: p.siteUrl,
     repoUrl: p.repoUrl,
     group: p.group,
@@ -295,12 +315,13 @@ export function App() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [loadPct, setLoadPct] = useState(0);
   const [theme, setTheme] = useState<Theme>(() =>
-    typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark"
-      ? "dark"
-      : "light"
+    typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light"
+      ? "light"
+      : "dark"
   );
   const [headerOnDark, setHeaderOnDark] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
+  const [videoPaused, setVideoPaused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [specimenIdx, setSpecimenIdx] = useState(0);
   const [expandedCraftId, setExpandedCraftId] = useState<CraftAccordionItem["id"]>("hardware");
@@ -321,6 +342,7 @@ export function App() {
   const modalTriggerRef = useRef<HTMLButtonElement | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const modalImgWrapRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const wheelLockRef = useRef(0);
 
   const { scrollYProgress: pageScrollProgress } = useScroll();
@@ -452,6 +474,16 @@ export function App() {
   const activeCraftItem = CRAFT_ACCORDION[activeCraftIdx] ?? CRAFT_ACCORDION[0];
   const isHeaderInverted = theme === "dark" || headerOnDark;
   const ambientActive = !motionPaused && !shouldReduceMotion;
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (videoPaused || !ambientActive) {
+      vid.pause();
+    } else {
+      vid.play().catch(() => {});
+    }
+  }, [videoPaused, ambientActive]);
 
   useEffect(() => {
     if (activeWork) {
@@ -705,7 +737,7 @@ export function App() {
                     aria-pressed={theme === "dark"}
                     onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
                   >
-                    {theme === "dark" ? "Dark Mode" : "Auto Polarity"}
+                    {theme === "dark" ? "Dark B&W" : "Light B&W"}
                   </button>
                 </div>
                 <div className="menu-quick-grid">
@@ -781,17 +813,35 @@ export function App() {
             <div className="statement-grid">
               <div className="statement-preview-col">
                 <div className="statement-preview-card">
-                  <img
-                    src="./media/portfolio/trailer-hero.webp"
-                    alt="KeyShot render of four colorway editions of the Various bike camping trailer"
-                    width={1191}
-                    height={671}
-                    fetchPriority="high"
+                  <video
+                    ref={videoRef}
+                    className="statement-preview-video"
+                    src="./media/video/studio-showreel.mp4"
+                    poster="./media/portfolio/trailer-hero.webp"
+                    width={1280}
+                    height={720}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-label="Studio showreel combining industrial design KeyShot renders and live demos of Vela Browser, CrossMac, and CamUP"
                   />
                 </div>
-                <p className="statement-caption tabular-nums">
-                  CSWA 2021 · HKDI / BCU · SOLIDWORKS + KEYSHOT
-                </p>
+                <div className="statement-caption-row">
+                  <p className="statement-caption tabular-nums">
+                    SHOWREEL 16:9 · HARDWARE TO CODE
+                  </p>
+                  <button
+                    type="button"
+                    className="statement-video-toggle"
+                    data-video-toggle
+                    aria-pressed={videoPaused}
+                    onClick={() => setVideoPaused((p) => !p)}
+                  >
+                    {videoPaused ? "Play Reel" : "Pause Reel"}
+                  </button>
+                </div>
               </div>
 
               <div className="statement-copy-col">
@@ -1145,7 +1195,7 @@ export function App() {
             <div className="band-header">
               <div>
                 <p className="band-eyebrow tabular-nums">04 / COMPLETE INDEX</p>
-                <h2 className="band-display">All 21 works in one ledger</h2>
+                <h2 className="band-display">All 21 works</h2>
               </div>
               <p className="band-desc">
                 Filter across industrial design studies, desktop apps, web PWAs, CLI security tools, and Antigravity plugins.
@@ -1227,31 +1277,81 @@ export function App() {
                 </button>
               </div>
             ) : (
-              <div className="dir-list">
+              <div className="archive-gallery">
                 {filtered.map((entry) => (
-                  <div key={entry.id} className="dir-row">
-                    <div>
-                      <div className="dir-title">{entry.name}</div>
-                      <div className="dir-meta tabular-nums">{entry.meta}</div>
-                    </div>
-                    <div className="dir-desc">{entry.desc}</div>
-                    <div className="dir-actions">
+                  <article key={entry.id} className="archive-card">
+                    {entry.kind === "industrial" ? (
+                      <button
+                        type="button"
+                        className="archive-card-media-trigger"
+                        aria-label={`Inspect ${entry.name} case study`}
+                        onClick={(e) => openCaseStudy(entry.work.id, e.currentTarget)}
+                      >
+                        <img
+                          src={entry.previewSrc}
+                          alt={entry.previewAlt}
+                          width={entry.previewWidth}
+                          height={entry.previewHeight}
+                          loading="lazy"
+                        />
+                      </button>
+                    ) : (
+                      <a
+                        className="archive-card-media-trigger"
+                        href={entry.siteUrl}
+                        aria-label={`Open ${entry.name} live website`}
+                      >
+                        <img
+                          src={entry.previewSrc}
+                          alt={entry.previewAlt}
+                          width={entry.previewWidth}
+                          height={entry.previewHeight}
+                          loading="lazy"
+                        />
+                      </a>
+                    )}
+
+                    <div className="archive-card-body">
+                      <p className="archive-card-meta tabular-nums">{entry.tagLine}</p>
                       {entry.kind === "industrial" ? (
                         <button
                           type="button"
-                          className="ctrl-pill"
+                          className="archive-card-title-btn"
+                          onClick={(e) => openCaseStudy(entry.work.id, e.currentTarget)}
+                        >
+                          <span className="archive-card-arrow" aria-hidden="true">
+                            <ArrowRightIcon size={18} />
+                          </span>
+                          <span className="archive-card-title-text">{entry.name}</span>
+                        </button>
+                      ) : (
+                        <a className="archive-card-title-btn" href={entry.siteUrl}>
+                          <span className="archive-card-arrow" aria-hidden="true">
+                            <ArrowRightIcon size={18} />
+                          </span>
+                          <span className="archive-card-title-text">{entry.name}</span>
+                        </a>
+                      )}
+                      <p className="archive-card-desc">{entry.desc}</p>
+                    </div>
+
+                    <div className="archive-card-actions">
+                      {entry.kind === "industrial" ? (
+                        <button
+                          type="button"
+                          className="pill-cobalt-btn"
                           onClick={(e) => openCaseStudy(entry.work.id, e.currentTarget)}
                         >
                           Inspect Study
                         </button>
                       ) : (
                         <>
-                          <a className="pill-cobalt-btn" href={entry.siteUrl}>Website</a>
+                          <a className="pill-cobalt-btn" href={entry.siteUrl}>Live Site</a>
                           <a className="ctrl-pill" href={entry.repoUrl}>GitHub</a>
                         </>
                       )}
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}

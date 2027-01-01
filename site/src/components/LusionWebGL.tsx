@@ -102,10 +102,10 @@ void main() {
   vec3 ro = vec3(0.0, 0.0, camZ);
   vec3 rd = normalize(vec3(uv, -1.48));
 
-  // Clean studio background gradient matching #E8EAF8 (light) or #090B14 (dark)
-  vec3 bgLight = mix(vec3(0.86, 0.88, 0.96), vec3(0.95, 0.96, 0.99), clamp(1.0 - length(uv) * 0.72, 0.0, 1.0));
-  bgLight += vec3(0.04, 0.06, 0.14) * exp(-length(uv - vec2(0.45, -0.25)) * 2.2) * 0.35;
-  vec3 bgDark = mix(vec3(0.025, 0.032, 0.075), vec3(0.07, 0.09, 0.20), clamp(1.0 - length(uv) * 0.85, 0.0, 1.0));
+  // Clean monochrome studio background gradient matching #E8E8E8 (light) or #080808 (dark)
+  vec3 bgLight = mix(vec3(0.89), vec3(0.97), clamp(1.0 - length(uv) * 0.72, 0.0, 1.0));
+  bgLight += vec3(0.03) * exp(-length(uv - vec2(0.45, -0.25)) * 2.2) * 0.35;
+  vec3 bgDark = mix(vec3(0.02), vec3(0.11), clamp(1.0 - length(uv) * 0.85, 0.0, 1.0));
   vec3 col = mix(bgLight, bgDark, u_dark);
 
   float t = 0.0;
@@ -140,23 +140,23 @@ void main() {
     // Simple 2-step soft AO
     float ao = clamp(0.55 + 0.45 * (mapScene(p + n * 0.22).x / 0.22), 0.25, 1.0);
 
-    vec3 albedo = vec3(0.102, 0.184, 0.984); // #1A2FFB cobalt
+    vec3 albedo = vec3(0.76); // brushed silver
     float specAmt = 0.95;
-    vec3 rimCol = vec3(0.62, 0.72, 1.0);
+    vec3 rimCol = vec3(0.92);
 
     if (mat > 1.5 && mat < 2.5) {
-      albedo = vec3(0.955, 0.962, 0.995); // porcelain white
+      albedo = vec3(0.95); // porcelain white
       specAmt = 0.85;
-      rimCol = vec3(0.24, 0.36, 1.0);
+      rimCol = vec3(1.0);
     } else if (mat >= 2.5) {
-      albedo = vec3(0.08, 0.095, 0.145); // satin obsidian
+      albedo = vec3(0.075); // satin obsidian
       specAmt = 1.05;
-      rimCol = vec3(0.35, 0.46, 1.0);
+      rimCol = vec3(0.72);
     }
 
-    vec3 shade = albedo * (0.24 + 0.72 * diff1 + 0.24 * diff2 * vec3(0.75, 0.8, 1.0)) * ao;
-    shade += vec3(1.0, 1.0, 1.0) * spec * specAmt;
-    shade += rimCol * fres * (mat >= 2.5 ? 0.58 : 0.38);
+    vec3 shade = albedo * (0.24 + 0.72 * diff1 + 0.24 * diff2) * ao;
+    shade += vec3(1.0) * spec * specAmt;
+    shade += rimCol * fres * (mat >= 2.5 ? 0.62 : 0.38);
 
     // Gentle distance fog into studio ground
     float fog = smoothstep(5.2, 10.5, t);
@@ -187,16 +187,16 @@ void main() {
   float rays = 0.5 + 0.5 * cos(a * 6.0 + depth * 0.45);
 
   float glow = smoothstep(0.92, 0.0, ring) * smoothstep(0.02, 0.42, r) * (1.0 - smoothstep(0.55, 1.35, r));
-  vec3 cBlue = vec3(0.102, 0.184, 0.984);
-  vec3 cViolet = vec3(0.533, 0.196, 0.969);
-  vec3 cCyan = vec3(0.15, 0.72, 1.0);
+  vec3 cSilver = vec3(0.72);
+  vec3 cWhite = vec3(0.96);
+  vec3 cSlate = vec3(0.38);
 
-  vec3 ringCol = mix(cBlue, cViolet, 0.5 + 0.5 * sin(depth * 0.7 + a));
-  ringCol = mix(ringCol, cCyan, rays * 0.28);
+  vec3 ringCol = mix(cSlate, cSilver, 0.5 + 0.5 * sin(depth * 0.7 + a));
+  ringCol = mix(ringCol, cWhite, rays * 0.32);
 
   vec3 col = vec3(0.0);
-  col += ringCol * glow * 0.58;
-  col += cBlue * exp(-r * 3.4) * 0.22;
+  col += ringCol * glow * 0.52;
+  col += vec3(0.42) * exp(-r * 3.4) * 0.18;
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
@@ -377,7 +377,7 @@ export function LusionHeroCanvas({ paused, dark }: HeroCanvasProps) {
     <canvas
       ref={canvasRef}
       className="lusion-hero-canvas"
-      aria-label="Interactive 3D studio sculpture cluster in cobalt blue, porcelain white, and obsidian"
+      aria-label="Interactive 3D monochrome studio sculpture cluster in brushed silver, porcelain white, and satin obsidian"
       role="img"
     />
   );
@@ -522,7 +522,7 @@ export function WaveCanvas({ active, inverted }: WaveCanvasProps) {
       amp += (targetAmp - amp) * 0.14;
       if (activeRef.current) phase += 0.12;
 
-      ctx.strokeStyle = invRef.current ? "#FFFFFF" : "#0B0D17";
+      ctx.strokeStyle = invRef.current ? "#FFFFFF" : "#000000";
       ctx.lineWidth = 1.65;
       ctx.lineCap = "round";
       ctx.beginPath();

@@ -29,6 +29,8 @@ function copyDir(src, dst) {
 
 const portCount = copyDir(path.join(repoRoot, "assets", "portfolio"), path.join(mediaDir, "portfolio"));
 const flagCount = copyDir(path.join(repoRoot, "assets", "flagships"), path.join(mediaDir, "flagships"));
+const prevCount = copyDir(path.join(repoRoot, "assets", "previews"), path.join(mediaDir, "previews"));
+const vidCount = copyDir(path.join(repoRoot, "assets", "video"), path.join(mediaDir, "video"));
 
 for (const name of ["directory-mono-cover.webp", "og-mono-cover.webp"]) {
   const src = path.join(repoRoot, "assets", name);
@@ -36,4 +38,4 @@ for (const name of ["directory-mono-cover.webp", "og-mono-cover.webp"]) {
   fs.copyFileSync(src, path.join(mediaDir, name));
 }
 
-console.log(`Synced robots.txt, ${portCount} portfolio renders, ${flagCount} flagship previews, and 2 mono-color covers.`);
+console.log(`Synced robots.txt, ${portCount} portfolio renders, ${flagCount} flagship previews, ${prevCount} site previews, ${vidCount} videos, and 2 mono-color covers.`);
