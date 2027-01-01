@@ -362,7 +362,7 @@ export function App() {
 
   useMotionValueEvent(reelProgress, "change", (latest) => {
     if (!isStickyScroll) return;
-    const nextIdx = latest < 0.17 ? 0 : latest < 0.5 ? 1 : latest < 0.83 ? 2 : 3;
+    const nextIdx = latest < 0.25 ? 0 : latest < 0.5 ? 1 : latest < 0.75 ? 2 : 3;
     if (nextIdx !== specimenIdx) setSpecimenIdx(nextIdx);
   });
 
@@ -370,7 +370,7 @@ export function App() {
     setJourneyProg(latest);
     if (!isStickyScroll) return;
     const nextId: CraftAccordionItem["id"] =
-      latest < 0.25 ? "hardware" : latest < 0.75 ? "desktop" : "systems";
+      latest < 0.33 ? "hardware" : latest < 0.67 ? "desktop" : "systems";
     if (nextId !== expandedCraftId) setExpandedCraftId(nextId);
   });
 
@@ -406,7 +406,7 @@ export function App() {
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;
-    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 700px)");
+    const mq = window.matchMedia("(min-height: 520px)");
     const update = () => setIsStickyScroll(mq.matches && !shouldReduceMotion);
     update();
     mq.addEventListener("change", update);
@@ -531,14 +531,16 @@ export function App() {
   const handleSpecimenSelect = (idx: number) => {
     setSpecimenIdx(idx);
     if (isStickyScroll) {
-      scrollSectionToFrac(reelRef.current, idx / (SHOWCASE_SPECIMENS.length - 1));
+      const fracs = [0.06, 0.375, 0.625, 0.94];
+      scrollSectionToFrac(reelRef.current, fracs[idx] ?? 0);
     }
   };
 
   const handleCraftSelect = (id: CraftAccordionItem["id"], idx: number) => {
     setExpandedCraftId(id);
     if (isStickyScroll) {
-      scrollSectionToFrac(journeyRef.current, idx / (CRAFT_ACCORDION.length - 1));
+      const fracs = [0.06, 0.5, 0.94];
+      scrollSectionToFrac(journeyRef.current, fracs[idx] ?? 0);
     }
   };
 

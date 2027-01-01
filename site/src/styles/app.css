@@ -1,6 +1,7 @@
 :root {
   --header-h: 80px;
   --page-h: calc(100vh - var(--header-h));
+  --page-h: calc(100dvh - var(--header-h));
 }
 
 /* Preloader */
@@ -2518,6 +2519,88 @@
   .work-card.is-offset {
     margin-top: 0;
   }
+  .journey-sticky-active .journey-stage {
+    padding: 12px 0;
+  }
+  .journey-inner {
+    gap: 10px;
+  }
+  .journey-display {
+    font-size: clamp(1.35rem, 4vw, 2.2rem);
+    line-height: 1;
+  }
+  .journey-grid {
+    gap: 12px;
+  }
+  .journey-visual-col {
+    gap: 6px;
+  }
+  .journey-plate-frame {
+    aspect-ratio: 16 / 9;
+    max-height: clamp(136px, 23dvh, 210px);
+  }
+  .journey-accordion {
+    gap: 6px;
+  }
+  .journey-acc-trigger {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  .journey-acc-title {
+    font-size: 0.98rem;
+  }
+  .journey-acc-body {
+    padding: 0 14px 12px;
+    gap: 8px;
+  }
+  .journey-copy {
+    font-size: 0.84rem;
+    line-height: 1.42;
+  }
+  .journey-pills-wrap {
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .journey-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .journey-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .journey-pill {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  .reel-sticky-active .reel-stage {
+    padding: 10px 0;
+  }
+  .reel-frame-inner {
+    gap: 8px;
+  }
+  .reel-media-canvas {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: clamp(160px, 31dvh, 280px);
+  }
+  .reel-footer-strip {
+    gap: 10px 16px;
+  }
+  .reel-specimen-title {
+    font-size: clamp(1.2rem, 4vw, 1.65rem);
+  }
+  .reel-specimen-summary {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+  .reel-rail-btn {
+    min-height: 44px;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+  }
 }
 
 @media (max-width: 1099px) {
@@ -2600,7 +2683,7 @@ html {
   scroll-padding-top: var(--header-h);
 }
 
-@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+@media (min-height: 520px) and (prefers-reduced-motion: no-preference) {
   html {
     scroll-snap-type: y proximity;
   }
@@ -2609,7 +2692,7 @@ html {
   }
 }
 
-@media (max-width: 1023px), (max-height: 699px) {
+@media (max-height: 519px) {
   html {
     scroll-snap-type: none;
   }
