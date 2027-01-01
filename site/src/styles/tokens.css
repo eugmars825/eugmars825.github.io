@@ -27,9 +27,24 @@
   --radius-sm: 4px;
   --radius-md: 6px;
 
+  --font-billboard: "Barlow Condensed", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --band-vermilion-bg: #b83214;
+  --band-vermilion-hover: #9b280e;
+  --band-vermilion-ink: #ffffff;
+  --band-vermilion-muted: #f5f1e8;
+  --band-vermilion-active-bg: #140c09;
+  --band-vermilion-active-ink: #f5f1e8;
+  --band-vermilion-active-accent: #f47b5b;
+
+  --footer-bg: #141210;
+  --footer-ink: #f5f2eb;
+  --footer-muted: #b8b0a5;
+  --footer-link: #f47b5b;
+  --footer-border: rgba(245, 242, 235, 0.16);
 
   --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.65);
 }

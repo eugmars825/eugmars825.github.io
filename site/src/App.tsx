@@ -1,37 +1,181 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { HeroCanvas, OrbitalWork } from "./components/HeroCanvas";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
   MenuIcon,
+  MinusIcon,
   MoonIcon,
+  PlusIcon,
   SunIcon,
 } from "./components/Icons";
 import {
+  CRAFT_ACCORDION,
   CREDENTIALS,
+  CraftAccordionItem,
   EDUCATION,
   EXPERIENCE,
+  FilterCategoryId,
   INDUSTRIAL_WORKS,
   IndustrialWork,
+  REEL_ACTS,
   SKILL_GROUPS,
   SOFTWARE_PROJECTS,
+  SPEC_PILLS,
+  SpecPillItem,
 } from "./data/portfolio";
 
 type Theme = "dark" | "light";
-type FilterId = "all" | "industrial" | "Desktop Apps" | "Web PWAs" | "CLI & Security" | "Antigravity Plugins";
 
 const spring = { type: "spring" as const, stiffness: 450, damping: 36, mass: 0.8 };
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
-const FILTER_TABS: { id: FilterId; label: string; group: number | "all" }[] = [
-  { id: "all", label: "All (20)", group: "all" },
-  { id: "industrial", label: "Industrial (5)", group: 4 },
-  { id: "Desktop Apps", label: "Desktop (5)", group: 1 },
-  { id: "Web PWAs", label: "PWAs (3)", group: 0 },
-  { id: "CLI & Security", label: "CLI (2)", group: 2 },
-  { id: "Antigravity Plugins", label: "Plugins (5)", group: 3 },
+interface HeroSpecimen {
+  id: string;
+  num: string;
+  label: string;
+  title: string;
+  meta: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  kind: "industrial" | "software";
+  workId?: string;
+  href?: string;
+}
+
+const HERO_SPECIMENS: HeroSpecimen[] = [
+  {
+    id: "trailer",
+    num: "01",
+    label: "Bike Trailer",
+    title: "Various Bike Trailer",
+    meta: "Industrial Design | 2022 | BCU",
+    src: "./media/portfolio/trailer-hero.webp",
+    alt: "KeyShot render of four colorway editions of the Various bike camping trailer on a forest trail",
+    width: 1191,
+    height: 671,
+    kind: "industrial",
+    workId: "bike-trailer",
+  },
+  {
+    id: "envy",
+    num: "02",
+    label: "Envy V2",
+    title: "Envy V2",
+    meta: "Industrial Design | 2021 | HKDI",
+    src: "./media/portfolio/envy-hero.webp",
+    alt: "Envy V2 mobile gaming controller case hero board showing matte black clamshell render and transit commuter sketches",
+    width: 1191,
+    height: 842,
+    kind: "industrial",
+    workId: "envy-v2",
+  },
+  {
+    id: "spacev",
+    num: "03",
+    label: "Space V",
+    title: "LEGO Space V (79130)",
+    meta: "SolidWorks + KeyShot | 2021 | CSWA",
+    src: "./media/portfolio/spacev-hero.webp",
+    alt: "KeyShot 3D render of red and dark grey LEGO Space V Mars rover on coastal sand at sunset",
+    width: 1191,
+    height: 839,
+    kind: "industrial",
+    workId: "space-v",
+  },
+  {
+    id: "vela",
+    num: "04",
+    label: "Vela Browser",
+    title: "Vela Browser",
+    meta: "Desktop App | Rust | Live Site",
+    src: "./media/flagships/vela-preview.webp",
+    alt: "Vela Browser promo banner showing Dust Slant UI and live Chrome Core and Gecko switching",
+    width: 1280,
+    height: 640,
+    kind: "software",
+    href: "https://velabrowser.pages.dev/",
+  },
+];
+
+interface DrawerLink {
+  label: string;
+  href: string;
+  index: string;
+  previewSrc: string;
+  previewAlt: string;
+  previewMeta: string;
+}
+
+const DRAWER_LINKS: DrawerLink[] = [
+  {
+    label: "SHOWCASE",
+    href: "#showcase",
+    index: "01",
+    previewSrc: "./media/portfolio/envy-drawing.webp",
+    previewAlt: "SolidWorks orthographic drawing of Envy V2 controller case",
+    previewMeta: "Envy V2 Control Drawing | Act 01",
+  },
+  {
+    label: "CRAFT",
+    href: "#craft",
+    index: "02",
+    previewSrc: "./media/portfolio/trailer-detail.webp",
+    previewAlt: "Physical scale model of Various bike trailer on a studio desk",
+    previewMeta: "Hardware, Desktop & Systems",
+  },
+  {
+    label: "SOFTWARE",
+    href: "#flagships",
+    index: "03",
+    previewSrc: "./media/flagships/vela-preview.webp",
+    previewAlt: "Vela Browser desktop promo preview",
+    previewMeta: "16 Live Open-Source Sites",
+  },
+  {
+    label: "INDUSTRIAL",
+    href: "#industrial",
+    index: "04",
+    previewSrc: "./media/portfolio/trailer-hero.webp",
+    previewAlt: "Four colorway editions of Various bike trailer on a forest trail",
+    previewMeta: "5 CAD & Product Design Studies",
+  },
+  {
+    label: "INDEX (21)",
+    href: "#directory",
+    index: "05",
+    previewSrc: "./media/directory-mono-cover.webp",
+    previewAlt: "Two-ink editorial print cover for the Complete 21-Work Index",
+    previewMeta: "Filterable Ledger | 2019-2026",
+  },
+  {
+    label: "BACKGROUND",
+    href: "#background",
+    index: "06",
+    previewSrc: "./media/portfolio/spacev-hero.webp",
+    previewAlt: "KeyShot render of LEGO Space V rover on coastal sand",
+    previewMeta: "Experience, HKDI & BCU",
+  },
+];
+
+const FILTER_TABS: { id: FilterCategoryId; label: string }[] = [
+  { id: "all", label: "All (21)" },
+  { id: "industrial", label: "Industrial (5)" },
+  { id: "Desktop Apps", label: "Desktop (5)" },
+  { id: "Web PWAs", label: "PWAs (3)" },
+  { id: "CLI & Security", label: "CLI (2)" },
+  { id: "Antigravity Plugins", label: "Plugins (6)" },
 ];
 
 type IndexEntry =
@@ -81,25 +225,75 @@ const ALL_ENTRIES: IndexEntry[] = [
   })),
 ];
 
-const ORBITAL_WORKS: OrbitalWork[] = ALL_ENTRIES.map((e) => ({ id: e.id, group: e.group }));
-
 export function App() {
+  const shouldReduceMotion = useReducedMotion();
   const [theme, setTheme] = useState<Theme>(() =>
     typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light"
       ? "light"
       : "dark"
   );
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [filterId, setFilterId] = useState<FilterId>("all");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerPreviewIdx, setDrawerPreviewIdx] = useState(0);
+  const [filterId, setFilterId] = useState<FilterCategoryId>("all");
   const [query, setQuery] = useState("");
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [activePillLabel, setActivePillLabel] = useState<string | null>(null);
+  const [specimenIdx, setSpecimenIdx] = useState(0);
+  const [activeAct, setActiveAct] = useState(0);
+  const [isStickyReel, setIsStickyReel] = useState(false);
+  const [expandedCraftId, setExpandedCraftId] = useState<CraftAccordionItem["id"]>("hardware");
   const [activeWorkId, setActiveWorkId] = useState<string | null>(null);
   const [plateIdx, setPlateIdx] = useState(0);
   const [imgLoadError, setImgLoadError] = useState(false);
 
   const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
   const modalTriggerRef = useRef<HTMLButtonElement | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const reelRef = useRef<HTMLElement>(null);
+  const directoryRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroMediaY = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [0, 0] : [0, 34]);
+  const heroMediaScale = useTransform(heroProgress, [0, 1], shouldReduceMotion ? [1, 1] : [1, 1.035]);
+
+  const { scrollYProgress: reelProgress } = useScroll({
+    target: reelRef,
+    offset: ["start start", "end end"],
+  });
+  const reelPlateAY = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [20, -28]);
+  const reelPlateBY = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [42, -46]);
+  const reelPlateARotate = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-1.8, 0.8]);
+  const reelPlateBRotate = useTransform(reelProgress, [0, 1], shouldReduceMotion ? [0, 0] : [2.4, -1.6]);
+
+  useMotionValueEvent(reelProgress, "change", (latest) => {
+    if (!isStickyReel) return;
+    if (latest < 0.34) {
+      if (activeAct !== 0) setActiveAct(0);
+    } else if (latest < 0.68) {
+      if (activeAct !== 1) setActiveAct(1);
+    } else if (activeAct !== 2) {
+      setActiveAct(2);
+    }
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 621px)");
+    const update = () => setIsStickyReel(mq.matches && !shouldReduceMotion);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [shouldReduceMotion]);
+
+  const activeSpecimen = HERO_SPECIMENS[specimenIdx] ?? HERO_SPECIMENS[0];
+  const currentAct = REEL_ACTS[activeAct] ?? REEL_ACTS[0];
+  const activeCraftItem =
+    CRAFT_ACCORDION.find((item) => item.id === expandedCraftId) ?? CRAFT_ACCORDION[0];
+  const activeDrawerLink = DRAWER_LINKS[drawerPreviewIdx] ?? DRAWER_LINKS[0];
 
   const activeWork = activeWorkId
     ? INDUSTRIAL_WORKS.find((w) => w.id === activeWorkId) ?? null
@@ -119,8 +313,8 @@ export function App() {
         if (activeWork) {
           setActiveWorkId(null);
           modalTriggerRef.current?.focus();
-        } else if (mobileOpen) {
-          setMobileOpen(false);
+        } else if (drawerOpen) {
+          setDrawerOpen(false);
           menuBtnRef.current?.focus();
         }
       } else if (activeWork && activeWork.plates.length > 1) {
@@ -135,13 +329,24 @@ export function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeWork, mobileOpen]);
+  }, [activeWork, drawerOpen]);
 
   useEffect(() => {
     if (activeWork) {
       modalCloseRef.current?.focus();
     }
   }, [activeWork]);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      drawerCloseRef.current?.focus();
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = "";
+      };
+    }
+    return undefined;
+  }, [drawerOpen]);
 
   const openCaseStudy = (id: string, triggerEl: HTMLButtonElement | null) => {
     modalTriggerRef.current = triggerEl;
@@ -155,7 +360,41 @@ export function App() {
     modalTriggerRef.current?.focus();
   };
 
-  const activeGroup = FILTER_TABS.find((t) => t.id === filterId)?.group ?? "all";
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    menuBtnRef.current?.focus();
+  };
+
+  const handleReelChapter = (idx: number) => {
+    setActiveAct(idx);
+    if (isStickyReel && reelRef.current) {
+      const rect = reelRef.current.getBoundingClientRect();
+      const top = window.scrollY + rect.top;
+      const scrollable = Math.max(0, reelRef.current.offsetHeight - window.innerHeight);
+      const frac = idx === 0 ? 0.05 : idx === 1 ? 0.5 : 0.92;
+      window.scrollTo({
+        top: top + scrollable * frac,
+        behavior: "auto",
+      });
+    }
+  };
+
+  const handleSpecPill = (pill: SpecPillItem) => {
+    setFilterId(pill.filterId);
+    setQuery(pill.query);
+    setActivePillLabel(pill.label);
+    directoryRef.current?.scrollIntoView({
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  };
+
+  const resetFilters = () => {
+    setQuery("");
+    setFilterId("all");
+    setActivePillLabel(null);
+  };
+
   const leadSoftware = SOFTWARE_PROJECTS.find((p) => p.flagshipRole === "lead")!;
   const secondarySoftware = SOFTWARE_PROJECTS.filter((p) => p.flagshipRole === "secondary");
   const pwaSoftware = SOFTWARE_PROJECTS.filter((p) => p.flagshipRole === "pwa");
@@ -174,28 +413,44 @@ export function App() {
   }, [filterId, query]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
 
       <header className="site-header">
         <div className="f2-container header-inner">
-          <a href="#top" className="brand-link">
-            <span className="brand-mark" aria-hidden="true" />
-            <span className="brand-name">Eugene Leung</span>
-            <span className="brand-handle">/ eugmars825</span>
-          </a>
+          <div className="header-left">
+            <button
+              ref={menuBtnRef}
+              type="button"
+              className="ctrl-btn menu-trigger"
+              data-studio-menu
+              aria-label="Open studio navigation drawer"
+              aria-expanded={drawerOpen}
+              aria-controls="studio-drawer"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <MenuIcon size={18} />
+              <span className="menu-label">Menu</span>
+            </button>
+            <a href="#top" className="brand-link">
+              <span className="brand-mark" aria-hidden="true" />
+              <span className="brand-name">Eugene Leung</span>
+              <span className="brand-handle">/ eugmars825</span>
+            </a>
+          </div>
 
           <nav className="desktop-nav" aria-label="Primary navigation">
+            <a className="nav-link" href="#showcase">Showcase</a>
             <a className="nav-link" href="#flagships">Software</a>
-            <a className="nav-link" href="#industrial">Industrial Design</a>
-            <a className="nav-link" href="#directory">Index (20)</a>
+            <a className="nav-link" href="#industrial">Industrial</a>
+            <a className="nav-link" href="#directory">Index (21)</a>
             <a className="nav-link" href="#background">Background</a>
-            <a className="nav-link" href="https://github.com/eugmars825">GitHub</a>
           </nav>
 
           <div className="header-actions">
+            <a className="nav-link header-gh-link" href="https://github.com/eugmars825">GitHub</a>
             <button
               type="button"
               className="ctrl-btn"
@@ -206,80 +461,439 @@ export function App() {
               {theme === "dark" ? <SunIcon size={17} /> : <MoonIcon size={17} />}
               <span className="theme-label">{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
-            <button
-              ref={menuBtnRef}
-              type="button"
-              className="ctrl-btn mobile-menu-btn"
-              data-mobile-menu
-              aria-label="Toggle navigation menu"
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen((o) => !o)}
-            >
-              {mobileOpen ? <CloseIcon size={19} /> : <MenuIcon size={19} />}
-            </button>
           </div>
         </div>
-
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.nav
-              className="mobile-drawer"
-              aria-label="Mobile navigation"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: easeOut }}
-            >
-              <a href="#flagships" onClick={() => setMobileOpen(false)}>Software Flagships</a>
-              <a href="#industrial" onClick={() => setMobileOpen(false)}>Industrial Design</a>
-              <a href="#directory" onClick={() => setMobileOpen(false)}>Complete Index (20)</a>
-              <a href="#background" onClick={() => setMobileOpen(false)}>Background</a>
-              <a href="https://github.com/eugmars825">GitHub</a>
-            </motion.nav>
-          )}
-        </AnimatePresence>
       </header>
 
+      {/* Full-Screen Studio Navigation Drawer */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.div
+            id="studio-drawer"
+            className="studio-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Studio navigation menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: easeOut }}
+          >
+            <div className="f2-container studio-drawer-inner">
+              <div className="studio-drawer-top">
+                <span className="studio-drawer-brand">EUGENE LEUNG / EUGMARS825</span>
+                <button
+                  ref={drawerCloseRef}
+                  type="button"
+                  className="drawer-close-btn"
+                  data-drawer-close
+                  aria-label="Close studio navigation drawer"
+                  onClick={closeDrawer}
+                >
+                  <CloseIcon size={20} />
+                  <span>Close</span>
+                </button>
+              </div>
+
+              <div className="studio-drawer-body">
+                <nav className="studio-drawer-nav" aria-label="Full studio navigation">
+                  {DRAWER_LINKS.map((item, idx) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      className="studio-drawer-link"
+                      onMouseEnter={() => setDrawerPreviewIdx(idx)}
+                      onFocus={() => setDrawerPreviewIdx(idx)}
+                      onClick={() => setDrawerOpen(false)}
+                    >
+                      <span className="studio-drawer-num tabular-nums">{item.index}</span>
+                      <span>{item.label}</span>
+                    </a>
+                  ))}
+                  <a
+                    href="https://github.com/eugmars825"
+                    className="studio-drawer-link studio-drawer-ext"
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    <span className="studio-drawer-num tabular-nums">07</span>
+                    <span>GITHUB</span>
+                  </a>
+                </nav>
+
+                <div className="studio-drawer-preview" aria-hidden="true">
+                  <div className="studio-drawer-frame">
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={activeDrawerLink.previewSrc}
+                        src={activeDrawerLink.previewSrc}
+                        alt=""
+                        initial={{ opacity: 0.2, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0.2 }}
+                        transition={{ duration: 0.22, ease: easeOut }}
+                      />
+                    </AnimatePresence>
+                  </div>
+                  <p className="studio-drawer-meta tabular-nums">{activeDrawerLink.previewMeta}</p>
+                </div>
+              </div>
+
+              <div className="studio-drawer-foot tabular-nums">
+                <span>16 Live Open-Source Sites</span>
+                <span>5 Industrial Design Studies</span>
+                <span>CSWA 2021 | HKDI / BCU</span>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <main id="main-content">
-        {/* Hero */}
-        <section id="top" className="hero-section">
+        {/* Band 0: Full-Bleed Kinetic Studio Hero */}
+        <section id="top" ref={heroRef} className="hero-section">
           <div className="f2-container hero-grid">
             <div className="hero-copy-col">
               <h1 className="hero-title">
-                Physical hardware and <em>open-source</em> software.
+                <span>PHYSICAL</span>
+                <span>HARDWARE</span>
+                <span className="hero-title-mixed">
+                  <em>open-source</em> SOFTWARE.
+                </span>
               </h1>
               <p className="hero-lede">
-                Eugene Leung (eugmars825) is a product designer and builder working between industrial CAD prototyping in SolidWorks and KeyShot and cross-platform desktop apps, Hong Kong web PWAs, and developer tooling.
+                Eugene Leung (eugmars825) designs physical hardware in SolidWorks and KeyShot and builds cross-platform desktop apps, Hong Kong transit and cinema PWAs, and developer tooling.
               </p>
               <div className="hero-cta-row">
                 <a className="btn-primary" href="#industrial">Inspect Industrial Archive</a>
-                <a className="btn-secondary" href="#directory">Browse All 20 Works</a>
-              </div>
-              <div className="hero-specs tabular-nums">
-                <span>15 Live Open-Source Sites</span>
-                <span>5 Industrial Design Studies</span>
-                <span>CSWA 2021</span>
-                <span>HKDI / BCU</span>
+                <a className="btn-secondary" href="#directory">Browse All 21 Works</a>
               </div>
             </div>
 
-            <div className="hero-stage-col">
-              <HeroCanvas
-                theme={theme}
-                works={ORBITAL_WORKS}
-                hoveredId={hoveredId}
-                activeGroup={activeGroup}
-              />
+            <div className="hero-stage-col" data-hero-specimen>
+              <motion.div
+                className="hero-media-float"
+                style={{ y: heroMediaY, scale: heroMediaScale }}
+              >
+                <div className="hero-media-canvas">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={activeSpecimen.id}
+                      src={activeSpecimen.src}
+                      alt={activeSpecimen.alt}
+                      width={activeSpecimen.width}
+                      height={activeSpecimen.height}
+                      fetchPriority={specimenIdx === 0 ? "high" : undefined}
+                      initial={{ opacity: 0.2 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0.2 }}
+                      transition={{ duration: 0.2, ease: easeOut }}
+                    />
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+
+              <div className="hero-caption-bar">
+                <div>
+                  <p className="hero-specimen-meta tabular-nums">
+                    {activeSpecimen.num} / 0{HERO_SPECIMENS.length} | {activeSpecimen.meta}
+                  </p>
+                  <p className="hero-specimen-title">{activeSpecimen.title}</p>
+                </div>
+                {activeSpecimen.kind === "industrial" && activeSpecimen.workId ? (
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    data-specimen-action
+                    onClick={(e) => openCaseStudy(activeSpecimen.workId!, e.currentTarget)}
+                  >
+                    Inspect Study
+                  </button>
+                ) : (
+                  <a
+                    className="btn-secondary"
+                    data-specimen-action
+                    href={activeSpecimen.href}
+                  >
+                    Open Live Site
+                  </a>
+                )}
+              </div>
+
+              <div className="hero-specimen-rail" role="group" aria-label="Featured studio plates">
+                {HERO_SPECIMENS.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="hero-specimen-btn"
+                    data-specimen-btn={item.id}
+                    aria-pressed={idx === specimenIdx}
+                    onClick={() => setSpecimenIdx(idx)}
+                  >
+                    <span className="tabular-nums">{item.num}</span>
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="f2-container">
+            <dl className="hero-spec-table tabular-nums">
+              <div className="hero-spec-cell">
+                <dt>LIVE SITES</dt>
+                <dd>16</dd>
+              </div>
+              <div className="hero-spec-cell">
+                <dt>HARDWARE STUDIES</dt>
+                <dd>05</dd>
+              </div>
+              <div className="hero-spec-cell">
+                <dt>CAD CERT</dt>
+                <dd>CSWA 2021</dd>
+              </div>
+              <div className="hero-spec-cell">
+                <dt>TRAINING</dt>
+                <dd>HKDI / BCU</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        {/* Band 1: Sticky Scroll-Scrubbed Studio Reel */}
+        <section
+          id="showcase"
+          ref={reelRef}
+          className={`reel-section${isStickyReel ? " reel-sticky-active" : ""}`}
+        >
+          <div className="reel-stage">
+            <div className="f2-container reel-inner">
+              <div className="reel-left">
+                <div className="reel-progress-wrap" aria-hidden="true">
+                  <motion.div
+                    className="reel-progress-bar"
+                    style={{
+                      scaleX: isStickyReel ? reelProgress : (activeAct + 1) / REEL_ACTS.length,
+                    }}
+                  />
+                </div>
+
+                <div className="reel-chapters" role="group" aria-label="Showcase chapters">
+                  {REEL_ACTS.map((act, idx) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      className="reel-chapter-btn tabular-nums"
+                      data-reel-chapter={idx}
+                      aria-pressed={activeAct === idx}
+                      onClick={() => handleReelChapter(idx)}
+                    >
+                      {act.num}
+                    </button>
+                  ))}
+                </div>
+
+                <motion.div
+                  key={currentAct.id}
+                  className="reel-copy-block"
+                  initial={{ opacity: 0.4, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, ease: easeOut }}
+                >
+                  <p className="section-index tabular-nums">{currentAct.eyebrow}</p>
+                  <h2 className="reel-headline">{currentAct.headline}</h2>
+                  <p className="reel-accent-line">{currentAct.accent}</p>
+                  <p className="reel-copy">{currentAct.copy}</p>
+                  <p className="reel-spec-tag tabular-nums">{currentAct.specTag}</p>
+                  <div className="reel-action-row">
+                    {currentAct.actionType === "modal" ? (
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={(e) => openCaseStudy(currentAct.actionTarget, e.currentTarget)}
+                      >
+                        {currentAct.actionLabel}
+                      </button>
+                    ) : (
+                      <a className="btn-primary" href={currentAct.actionTarget}>
+                        {currentAct.actionLabel}
+                      </a>
+                    )}
+                  </div>
+                </motion.div>
+              </div>
+
+              <div className="reel-right">
+                <motion.div
+                  className={`reel-plate reel-plate-primary${currentAct.primaryPlate.width / currentAct.primaryPlate.height >= 1.8 ? " is-banner" : ""}`}
+                  style={{ y: reelPlateAY, rotate: reelPlateARotate }}
+                >
+                  <motion.img
+                    key={currentAct.primaryPlate.src}
+                    src={currentAct.primaryPlate.src}
+                    alt={currentAct.primaryPlate.alt}
+                    width={currentAct.primaryPlate.width}
+                    height={currentAct.primaryPlate.height}
+                    loading="lazy"
+                    initial={{ opacity: 0.55 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.18, ease: easeOut }}
+                  />
+                </motion.div>
+
+                <motion.div
+                  className={`reel-plate reel-plate-secondary${currentAct.secondaryPlate.width / currentAct.secondaryPlate.height >= 1.8 ? " is-banner" : ""}`}
+                  style={{ y: reelPlateBY, rotate: reelPlateBRotate }}
+                >
+                  <motion.img
+                    key={currentAct.secondaryPlate.src}
+                    src={currentAct.secondaryPlate.src}
+                    alt={currentAct.secondaryPlate.alt}
+                    width={currentAct.secondaryPlate.width}
+                    height={currentAct.secondaryPlate.height}
+                    loading="lazy"
+                    initial={{ opacity: 0.55 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.18, ease: easeOut }}
+                  />
+                </motion.div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 01 / Software Flagships */}
+        {/* Band 2: Full-Bleed Studio Vermilion Craft & Accordion Band */}
+        <section id="craft" className="vermilion-band">
+          <div className="f2-container">
+            <div className="vermilion-head">
+              <p className="vermilion-index tabular-nums">01A / HOW WORK GETS BUILT</p>
+              <h2 className="vermilion-title">THREE WAYS THINGS GET BUILT</h2>
+            </div>
+
+            <div className="vermilion-grid">
+              <div className="craft-accordion">
+                {CRAFT_ACCORDION.map((item) => {
+                  const isOpen = expandedCraftId === item.id;
+                  const panelId = `craft-panel-${item.id}`;
+                  return (
+                    <div
+                      key={item.id}
+                      className={`craft-item${isOpen ? " is-open" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className="craft-trigger"
+                        data-craft-acc={item.id}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setExpandedCraftId(item.id)}
+                      >
+                        <span className="craft-trigger-left">
+                          <span className="craft-trigger-index tabular-nums">{item.index}</span>
+                          <span className="craft-trigger-title">{item.title}</span>
+                        </span>
+                        <span className="craft-trigger-icon" aria-hidden="true">
+                          {isOpen ? <MinusIcon size={20} /> : <PlusIcon size={20} />}
+                        </span>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            id={panelId}
+                            className="craft-panel"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.22, ease: easeOut }}
+                          >
+                            <div className="craft-panel-inner">
+                              <p className="craft-metric tabular-nums">{item.metric}</p>
+                              <p className="craft-body">{item.body}</p>
+                              <div>
+                                {item.actionType === "modal" ? (
+                                  <button
+                                    type="button"
+                                    className="craft-action-btn"
+                                    onClick={(e) => openCaseStudy(item.actionTarget, e.currentTarget)}
+                                  >
+                                    {item.actionLabel}
+                                  </button>
+                                ) : (
+                                  <a className="craft-action-btn" href={item.actionTarget}>
+                                    {item.actionLabel}
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="craft-visual-col">
+                <div className={`craft-visual-frame${activeCraftItem.plate.width / activeCraftItem.plate.height >= 1.8 ? " is-banner" : ""}`}>
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={activeCraftItem.plate.src}
+                      src={activeCraftItem.plate.src}
+                      alt={activeCraftItem.plate.alt}
+                      width={activeCraftItem.plate.width}
+                      height={activeCraftItem.plate.height}
+                      loading="lazy"
+                      initial={{ opacity: 0.2, scale: 0.985 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0.2 }}
+                      transition={{ duration: 0.22, ease: easeOut }}
+                    />
+                  </AnimatePresence>
+                </div>
+                <p className="craft-visual-caption tabular-nums">
+                  {activeCraftItem.index} / {activeCraftItem.title} | {activeCraftItem.metric}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Band 3: Interactive Rotated Spec & Material Cloud */}
+        <section id="toolkit" className="band toolkit-band">
+          <div className="f2-container">
+            <div className="section-header">
+              <div>
+                <p className="section-index tabular-nums">01B / TOOLCHAIN &amp; MATERIALS</p>
+                <h2 className="section-title">Jump by stack or studio discipline</h2>
+              </div>
+              <p className="section-desc">
+                Select any specification stamp below to filter the 21-work ledger directly to matching hardware studies, desktop apps, web PWAs, or plugins.
+              </p>
+            </div>
+
+            <div className="spec-cloud" role="group" aria-label="Filter portfolio by tool or discipline">
+              {SPEC_PILLS.map((pill) => (
+                <button
+                  key={pill.label}
+                  type="button"
+                  className={`spec-pill${pill.shape === "circle" ? " spec-pill-circle" : ""}`}
+                  data-spec-pill={pill.label}
+                  style={{ ["--pill-tilt" as string]: `${pill.tilt}deg` }}
+                  onClick={() => handleSpecPill(pill)}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Band 4: 02 / Software Flagships */}
         <section id="flagships" className="band band-recessed">
           <div className="f2-container">
             <div className="section-header">
               <div>
-                <p className="section-index tabular-nums">01 / SOFTWARE FLAGSHIPS</p>
+                <p className="section-index tabular-nums">02 / SOFTWARE FLAGSHIPS</p>
                 <h2 className="section-title">Desktop apps &amp; daily-use web tools</h2>
               </div>
               <p className="section-desc">
@@ -287,18 +901,14 @@ export function App() {
               </p>
             </div>
 
-            <article
-              className="lead-card"
-              onMouseEnter={() => setHoveredId(leadSoftware.id)}
-              onMouseLeave={() => setHoveredId(null)}
-            >
+            <article className="lead-card">
               <div className="lead-media">
                 <img
                   src={leadSoftware.previewSrc}
                   alt={leadSoftware.previewAlt}
                   width={leadSoftware.previewWidth}
                   height={leadSoftware.previewHeight}
-                  fetchPriority="high"
+                  loading="lazy"
                 />
               </div>
               <div className="lead-body">
@@ -318,12 +928,7 @@ export function App() {
 
             <div className="secondary-grid">
               {secondarySoftware.map((p) => (
-                <article
-                  key={p.id}
-                  className="flagship-card"
-                  onMouseEnter={() => setHoveredId(p.id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                >
+                <article key={p.id} className="flagship-card">
                   <div className="flagship-card-media">
                     <img
                       src={p.previewSrc}
@@ -352,12 +957,7 @@ export function App() {
 
             <div className="pwa-strip">
               {pwaSoftware.map((p) => (
-                <article
-                  key={p.id}
-                  className="pwa-item"
-                  onMouseEnter={() => setHoveredId(p.id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                >
+                <article key={p.id} className="pwa-item">
                   <div>
                     <p className="meta-line tabular-nums">{p.category} | {p.lang}</p>
                     <h3 className="pwa-title">{p.name}</h3>
@@ -373,12 +973,12 @@ export function App() {
           </div>
         </section>
 
-        {/* 02 / Industrial Design Archive */}
+        {/* Band 5: 03 / Industrial Design Archive */}
         <section id="industrial" className="band">
           <div className="f2-container">
             <div className="section-header">
               <div>
-                <p className="section-index tabular-nums">02 / INDUSTRIAL DESIGN ARCHIVE</p>
+                <p className="section-index tabular-nums">03 / INDUSTRIAL DESIGN ARCHIVE</p>
                 <h2 className="section-title">Hardware studies &amp; CAD plates</h2>
               </div>
               <p className="section-desc">
@@ -398,8 +998,6 @@ export function App() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.28, ease: easeOut }}
-                    onMouseEnter={() => setHoveredId(work.id)}
-                    onMouseLeave={() => setHoveredId(null)}
                   >
                     <button
                       type="button"
@@ -445,13 +1043,13 @@ export function App() {
           </div>
         </section>
 
-        {/* 03 / Complete 20-Work Index */}
-        <section id="directory" className="band band-recessed">
+        {/* Band 6: 04 / Complete 21-Work Index */}
+        <section id="directory" ref={directoryRef} className="band band-recessed">
           <div className="f2-container">
             <div className="section-header">
               <div>
-                <p className="section-index tabular-nums">03 / COMPLETE INDEX</p>
-                <h2 className="section-title">All 20 works in one ledger</h2>
+                <p className="section-index tabular-nums">04 / COMPLETE INDEX</p>
+                <h2 className="section-title">All 21 works in one ledger</h2>
               </div>
               <p className="section-desc">
                 Filter across industrial design studies, desktop apps, web PWAs, CLI security tools, and Antigravity plugins.
@@ -461,14 +1059,14 @@ export function App() {
             <figure className="directory-cover-plate">
               <img
                 src="./media/directory-mono-cover.webp"
-                alt="Editorial two-ink print cover in charcoal and signal red on pale beige paper reading Complete Index, 03, EUGMARS825 / 20 WORKS, 2019-2026 alongside a halftone drafting compass arc"
+                alt="Editorial two-ink print cover in charcoal and signal red on pale beige paper reading Complete Index, 04, EUGMARS825 / 21 WORKS, 2019-2026 alongside a halftone drafting compass arc"
                 width={1344}
                 height={756}
                 loading="lazy"
               />
               <figcaption className="directory-cover-caption">
                 <span>Editorial print plate | Charcoal (#30343A) + Signal Red (#C83232) on Pale Beige (#F5F1E8)</span>
-                <span className="tabular-nums">Plate 03 / Index</span>
+                <span className="tabular-nums">Plate 04 / Index</span>
               </figcaption>
             </figure>
 
@@ -481,7 +1079,10 @@ export function App() {
                     role="tab"
                     aria-selected={filterId === t.id}
                     className="tab-btn"
-                    onClick={() => setFilterId(t.id)}
+                    onClick={() => {
+                      setFilterId(t.id);
+                      setActivePillLabel(null);
+                    }}
                   >
                     {filterId === t.id && (
                       <motion.span layoutId="hub-filter-pill" className="tab-pill" transition={spring} />
@@ -501,10 +1102,22 @@ export function App() {
                   className="search-input"
                   placeholder="Title, material, language..."
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setActivePillLabel(null);
+                  }}
                 />
               </div>
             </div>
+
+            {activePillLabel && (
+              <div className="pill-filter-banner" data-pill-banner>
+                <span>Filtered from toolchain: <strong>{activePillLabel}</strong></span>
+                <button type="button" className="ctrl-btn" onClick={resetFilters}>
+                  Clear
+                </button>
+              </div>
+            )}
 
             <p className="dir-count-line tabular-nums" aria-live="polite">
               Showing {filtered.length} of {ALL_ENTRIES.length} works
@@ -513,26 +1126,14 @@ export function App() {
             {filtered.length === 0 ? (
               <div className="empty-box" data-empty-state>
                 <p>No works match "{query}" in the selected discipline.</p>
-                <button
-                  type="button"
-                  className="ctrl-btn"
-                  onClick={() => {
-                    setQuery("");
-                    setFilterId("all");
-                  }}
-                >
+                <button type="button" className="ctrl-btn" onClick={resetFilters}>
                   Reset filters
                 </button>
               </div>
             ) : (
               <div className="dir-list">
                 {filtered.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="dir-row"
-                    onMouseEnter={() => setHoveredId(entry.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                  >
+                  <div key={entry.id} className="dir-row">
                     <div>
                       <div className="dir-title">{entry.name}</div>
                       <div className="dir-meta tabular-nums">{entry.meta}</div>
@@ -561,12 +1162,12 @@ export function App() {
           </div>
         </section>
 
-        {/* 04 / Practice & Background */}
+        {/* Band 7: 05 / Practice & Background */}
         <section id="background" className="band band-tight">
           <div className="f2-container">
             <div className="section-header">
               <div>
-                <p className="section-index tabular-nums">04 / PRACTICE &amp; BACKGROUND</p>
+                <p className="section-index tabular-nums">05 / PRACTICE &amp; BACKGROUND</p>
                 <h2 className="section-title">Experience, education &amp; craft</h2>
               </div>
               <p className="section-desc">
@@ -635,18 +1236,46 @@ export function App() {
         </section>
       </main>
 
+      {/* Band 8: Deep Charcoal Editorial Footer */}
       <footer className="site-footer">
-        <div className="f2-container footer-inner">
-          <div>
-            Eugene Leung (eugmars825). Open-source projects on{" "}
-            <a className="inline-link" href="https://github.com/eugmars825">GitHub</a> under{" "}
-            <a className="inline-link" href="https://github.com/the-shop/mitnc">MITNC-1.0</a>{" "}
-            (CrossMac is MIT).
+        <div className="f2-container">
+          <div className="footer-top">
+            <div>
+              <p className="footer-eyebrow tabular-nums">EUGENE LEUNG / EUGMARS825</p>
+              <p className="footer-billboard">
+                HARDWARE
+                <br />
+                TO CODE.
+              </p>
+            </div>
+
+            <div className="footer-cols">
+              <div>
+                <p className="footer-col-title">EXPLORE</p>
+                <ul className="footer-col-list">
+                  <li><a className="footer-link" href="#showcase">Showcase Reel</a></li>
+                  <li><a className="footer-link" href="#craft">How It Gets Built</a></li>
+                  <li><a className="footer-link" href="#flagships">Software Flagships</a></li>
+                  <li><a className="footer-link" href="#industrial">Industrial Archive</a></li>
+                  <li><a className="footer-link" href="#directory">Complete Index (21)</a></li>
+                </ul>
+              </div>
+              <div>
+                <p className="footer-col-title">SOURCE</p>
+                <ul className="footer-col-list">
+                  <li><a className="footer-link" href="https://github.com/eugmars825">GitHub Profile</a></li>
+                  <li><a className="footer-link" href="https://github.com/the-shop/mitnc">MITNC-1.0 License</a></li>
+                  <li><a className="footer-link" href="https://crossmac.pages.dev/">CrossMac (MIT)</a></li>
+                  <li><a className="footer-link" href="/robots.txt">robots.txt</a></li>
+                  <li><a className="footer-link" href="#top">Back to top</a></li>
+                </ul>
+              </div>
+            </div>
           </div>
-          <div className="footer-links">
-            <a className="inline-link" href="/robots.txt">robots.txt</a>
-            <a className="inline-link" href="https://github.com/eugmars825">Profile</a>
-            <a className="inline-link" href="#top">Back to top</a>
+
+          <div className="footer-bottom tabular-nums">
+            <span>16 Live Open-Source Sites | 5 Industrial Design Studies</span>
+            <span>Open-source under MITNC-1.0 (CrossMac is MIT).</span>
           </div>
         </div>
       </footer>
@@ -775,6 +1404,6 @@ export function App() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }

@@ -1,17 +1,17 @@
 # DESIGN.md: Eugene Leung (eugmars825) Studio Portfolio
 
 ## Design Read & Dials
-Reading this as: Editorial Industrial-Design & Open-Source Software Studio Portfolio for hiring leads, engineers, and design collaborators, in a tactile drafting-monograph and architectural-index visual language, dial **ENERGY 3 / RHYTHM 3 / MOTION 2**.
+Reading this as: Kinetic Editorial Industrial-Design & Open-Source Software Studio Portfolio for hiring leads, engineers, and design collaborators, combining bold condensed billboard headings, real KeyShot studio renders, and a drafting-monograph ledger, dial **ENERGY 3 / RHYTHM 3 / MOTION 3**.
 
-- **ENERGY 3**: High-contrast editorial display serif paired with real KeyShot renders and flagship software previews.
-- **RHYTHM 3**: Every band shifts composition: split hero + 3D orbit, 60/40 flagship lead + 2-up cards + 3-up PWA strip, asymmetric 7/5 & 6/6 drafting plates, filterable 20-row index ledger, and 2-column career monograph.
-- **MOTION 2**: Scroll-triggered entrance transitions on the GPU (`transform`, `opacity`), spring-morphed filter tab indicator (`stiffness: 450, damping: 36, mass: 0.8`), interactive 3D orbital discipline map with explicit pause control, and animated case-study lightbox dialog. All non-essential motion honors `prefers-reduced-motion: reduce`.
+- **ENERGY 3**: High-contrast condensed uppercase display (`Barlow Condensed 800`) paired with italic serif accents (`Instrument Serif`), real KeyShot renders, and a full-bleed Studio Vermilion craft band breaking neutral monotony.
+- **RHYTHM 3**: Every band shifts structure and surface: frameless split hero + spec table, sticky scroll-scrubbed 3-act showcase reel, full-bleed vermilion accordion band, rotated toolchain spec cloud, 60/40 flagship spotlight + 2-up cards + 3-up PWA strip, asymmetric CAD archive plates, filterable 21-work ledger with `mono-color` editorial cover, 2-column career monograph, and deep charcoal editorial footer.
+- **MOTION 3**: GPU-composited scroll parallax on the hero specimen (`useScroll`/`useTransform`), sticky scroll-scrubbed 3-act reel with progress bar and dual-plate choreography, full-screen `100dvh` navigation drawer with hover-driven preview crossfades, animated oversized accordion, spring-morphed filter tabs, and case-study lightbox dialog. All non-essential motion honors `prefers-reduced-motion: reduce` and collapses the sticky reel on small or zoomed viewports (`<= 1023px` or `<= 620px` height).
 
 ## Scope Note (`/stringers`)
-This deliverable is a desktop-first editorial web portfolio with responsive tablet and mobile breakpoints (`1440px`, `1024px`, `768px`, `390px`), so it uses web monograph architecture rather than mobile-native iOS chrome while applying mobile ergonomics (`>= 44px` tap targets, zero horizontal overflow, spring physics, tactile `:active` press scale).
+This deliverable is a desktop-first editorial web portfolio with responsive tablet and mobile breakpoints (`1440px`, `1024px`, `768px`, `720x450` zoom reflow, and `390px`), so it uses web monograph architecture rather than mobile-native iOS chrome while applying mobile ergonomics (`>= 44px` tap targets, zero horizontal overflow, spring physics, tactile `:active` press scale).
 
 ## Palette & Measured Contrast (`antislop-human/contrast-check.py`)
-60-30-10 warm drafting neutral base + single clickable Studio Vermilion accent.
+60-30-10 warm drafting neutral base + single clickable Studio Vermilion accent, with a full-bleed Studio Vermilion section band and Deep Charcoal editorial footer.
 
 ### Dark Mode ("Studio Darkroom", default)
 | Token / Pairing | Foreground | Background | Ratio | Verdict |
@@ -26,10 +26,13 @@ This deliverable is a desktop-first editorial web portfolio with responsive tabl
 | `btn_text / primary` | `#120B08` | `#E65532` | `5.30:1` | PASS (AA) |
 | `btn_text / primary_hover` | `#120B08` | `#F26B49` | `6.48:1` | PASS (AA) |
 | `btn_text / primary_active` | `#120B08` | `#DE4E2C` | `4.86:1` | PASS (AA) |
+| `pill_text / primary` | `#140C09` | `#E65532` | `5.26:1` | PASS (AA) |
+| `pill_text / primary_hover` | `#140C09` | `#F26B49` | `6.42:1` | PASS (AA) |
 | `link / base` | `#F47B5B` | `#141311` | `6.92:1` | PASS (AA) |
 | `link / card` | `#F47B5B` | `#201D1A` | `6.25:1` | PASS (AA) |
 | `border_ctrl / base` | `#7C756C` | `#141311` | `4.08:1` | PASS (Non-text 3:1) |
 | `border_ctrl / card` | `#7C756C` | `#201D1A` | `3.69:1` | PASS (Non-text 3:1) |
+| `pill_border / base` | `#F47B5B` | `#141311` | `6.92:1` | PASS (AA/Non-text) |
 
 ### Light Mode ("Archival Monograph")
 | Token / Pairing | Foreground | Background | Ratio | Verdict |
@@ -48,14 +51,27 @@ This deliverable is a desktop-first editorial web portfolio with responsive tabl
 | `link / card` | `#A62C11` | `#FFFFFF` | `7.02:1` | PASS (AA) |
 | `border_ctrl / base` | `#766D62` | `#F5F1E8` | `4.51:1` | PASS (AA/Non-text) |
 | `border_ctrl / card` | `#766D62` | `#FFFFFF` | `5.08:1` | PASS (AA/Non-text) |
+| `pill_border / base` | `#B83214` | `#F5F1E8` | `5.32:1` | PASS (AA/Non-text) |
+
+### Full-Bleed Studio Vermilion Band & Deep Charcoal Footer (Both Themes)
+| Token / Pairing | Foreground | Background | Ratio | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| `vermilion_ink / vermilion_bg` | `#FFFFFF` | `#B83214` | `5.99:1` | PASS (AA) |
+| `vermilion_ink / vermilion_hover` | `#FFFFFF` | `#9B280E` | `7.77:1` | PASS (AA/AAA) |
+| `vermilion_muted / vermilion_bg` | `#F5F1E8` | `#B83214` | `5.32:1` | PASS (AA) |
+| `vermilion_active_ink / active_bg` | `#F5F1E8` | `#140C09` | `17.15:1` | PASS (AA/AAA) |
+| `vermilion_active_accent / active_bg` | `#F47B5B` | `#140C09` | `7.21:1` | PASS (AA/AAA) |
+| `footer_ink / footer_bg` | `#F5F2EB` | `#141210` | `16.71:1` | PASS (AA/AAA) |
+| `footer_muted / footer_bg` | `#B8B0A5` | `#141210` | `8.71:1` | PASS (AA/AAA) |
+| `footer_link / footer_bg` | `#F47B5B` | `#141210` | `6.97:1` | PASS (AA) |
 
 ## Decision Log (R-31 One-Line Reasons)
-- **Color**: Warm charcoal and archival bone surfaces keep focus on full-color KeyShot renders and app banners, reserving vermilion strictly for clickable primary actions and focus indicators.
+- **Color**: Warm charcoal and archival bone surfaces keep focus on full-color KeyShot renders and app banners, reserving vermilion for clickable primary actions, focus indicators, and one high-conviction full-bleed craft band.
 - **Theme**: Dark mode defaults to match CAD/KeyShot studio lighting and dark-mode desktop tool screenshots, paired with a full-parity archival Light mode toggle.
-- **Typography**: `Instrument Serif` carries industrial monograph display headings, `Plus Jakarta Sans` handles clear UI reading, and `IBM Plex Mono` (`<= 0.82rem` only, `tabular-nums`) labels CAD dimensions, dates, and row indexes.
-- **Layout**: Distinct asymmetric layouts per section differentiate the flagship lead (`Vela Browser`), the 5 physical/CAD plates (`01` to `05`), and the scannable 20-work ledger.
-- **Radii**: Tight architectural corners (`2px`, `4px`, `6px`) match physical engineering drawings and prevent uniform pill shapes.
-- **Surfaces & Shadows**: Flat matte cards with crisp hairline borders replace floating shadows, glassmorphism blur, background dot grids, and neon glow; elevation shadow is reserved solely for the open case-study modal.
-- **3D Orbital Map**: Connects the physical industrial studies and 4 software groups spatially with a real Pause/Play button and `prefers-reduced-motion` default pause.
-- **Icons**: Simple monochrome inline SVGs (`sun`, `moon`, `play`, `pause`, `menu`, `close`, `chevron`) strictly tied to interactive UI actions, with zero decorative emojis or marketing badges.
+- **Typography**: `Barlow Condensed` (`700/800`) delivers physical poster impact on display headlines, `Instrument Serif` adds italic studio monograph contrast for project titles and expressive keywords, `Plus Jakarta Sans` handles clear UI reading, and `IBM Plex Mono` (`<= 0.86rem`, `tabular-nums`) labels CAD dimensions, dates, and row indexes.
+- **Layout**: Distinct asymmetric bands (frameless hero, sticky scroll showcase reel, vermilion accordion band, rotated spec cloud, flagship spotlight, CAD plates, 21-row index, career monograph, dark editorial footer) draw kinetic structural inspiration from tactile product showcase sites (`b-egg.farm`) without cloning brand motifs or colors (`R-30`).
+- **Radii**: Tight architectural corners (`2px`, `4px`, `6px`) match physical engineering drawings; rounded pill shapes are reserved strictly for the interactive toolchain spec stamps (`#toolkit`) to create clear visual contrast against the structural ledger.
+- **Surfaces & Shadows**: Single `backdrop-filter: blur(8px)` on the sticky header only (`R-10`); matte hairline surfaces replace glassmorphism spam, background dot grids, and neon glow, with shadow reserved strictly for the open case-study modal.
+- **Hero & Removal of `HeroCanvas.tsx`**: Eliminated the 508 KB Three.js low-poly primitive orbit (`HeroCanvas.tsx`, `three`, `ola`, `animejs`) and replaced it with a frameless, scroll-parallax KeyShot studio showcase (`Various Bike Trailer`, `Envy V2`, `LEGO Space V`, `Vela Browser`) backed by real CAD/software imagery.
+- **Icons**: Simple monochrome inline SVGs (`sun`, `moon`, `menu`, `close`, `chevron`, `plus`, `minus`) strictly tied to interactive UI actions, with zero decorative emojis or marketing badges.
 - **Privacy**: Phone numbers, personal emails, home addresses, student IDs, and personal certification QR codes are intentionally excluded from all public copy and extracted PDF renders.

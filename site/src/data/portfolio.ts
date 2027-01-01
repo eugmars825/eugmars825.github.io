@@ -189,6 +189,17 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     repoUrl: "https://github.com/eugmars825/anthropic-block",
   },
   {
+    id: "agy-uxdsf",
+    name: "UXdsf",
+    category: "Antigravity Plugins",
+    group: 3,
+    lang: "TypeScript",
+    license: "MITNC-1.0",
+    desc: "Unified Antigravity Design & UX Studio plugin: 1 /uxdsf auto-planner plus 22 /uxdsf-* commands for web, admin dashboards, Windows 11 and macOS desktop apps, OKLCH color, shaders, Emil motion, and viewport QA.",
+    siteUrl: "https://agy-uxdsf.pages.dev/",
+    repoUrl: "https://github.com/eugmars825/agy-uxdsf",
+  },
+  {
     id: "agy-neon-crew",
     name: "NeonCrew",
     category: "Antigravity Plugins",
@@ -504,4 +515,197 @@ export const SKILL_GROUPS: SkillGroup[] = [
     label: "Operations & Systems",
     items: "Mobile Device Management (MDM), Workflow Automation, Flight Documentation, Live AV & Photography Production",
   },
+];
+
+export interface ReelPlate {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface ReelAct {
+  id: string;
+  num: string;
+  eyebrow: string;
+  headline: string;
+  accent: string;
+  copy: string;
+  specTag: string;
+  actionLabel: string;
+  actionType: "modal" | "external" | "anchor";
+  actionTarget: string;
+  primaryPlate: ReelPlate;
+  secondaryPlate: ReelPlate;
+}
+
+export const REEL_ACTS: ReelAct[] = [
+  {
+    id: "cad-to-studio",
+    num: "01",
+    eyebrow: "01 / SOLIDWORKS TO STUDIO",
+    headline: "SOLIDWORKS TO STUDIO",
+    accent: "KeyShot Surfacing",
+    copy: "Multi-part mechanical assemblies, 173.56 mm controller envelopes, 40 L weatherproof cargo geometry, and calibrated ABS shaders rendered straight from native CAD.",
+    specTag: "173.56 MM | 26-PART BOM",
+    actionLabel: "Inspect Envy V2",
+    actionType: "modal",
+    actionTarget: "envy-v2",
+    primaryPlate: {
+      src: "./media/portfolio/envy-drawing.webp",
+      alt: "SolidWorks orthographic engineering control drawing of Envy V2 with 3D isometric preview and millimeter dimensions",
+      width: 1191,
+      height: 842,
+    },
+    secondaryPlate: {
+      src: "./media/portfolio/spacev-hero.webp",
+      alt: "KeyShot 3D render of red and dark grey LEGO Space V Mars rover on coastal sand at sunset",
+      width: 1191,
+      height: 839,
+    },
+  },
+  {
+    id: "native-desktop",
+    num: "02",
+    eyebrow: "02 / NATIVE DESKTOP SPEED",
+    headline: "NATIVE DESKTOP SPEED",
+    accent: "Rust, C++ & Python",
+    copy: "Dual-engine browsing with live Chrome Core and Gecko switching, Zero-VM macOS app bottles on Windows 10/11, and automated USB camera ingest consoles.",
+    specTag: "5 DESKTOP APPS | LIVE SITES",
+    actionLabel: "Open Vela Browser",
+    actionType: "external",
+    actionTarget: "https://velabrowser.pages.dev/",
+    primaryPlate: {
+      src: "./media/flagships/vela-preview.webp",
+      alt: "Vela Browser promo banner showing Dust Slant UI and live Chrome Core and Gecko switching",
+      width: 1280,
+      height: 640,
+    },
+    secondaryPlate: {
+      src: "./media/flagships/crossmac-preview.webp",
+      alt: "CrossMac Windows 11 desktop banner showing Mode 1 Zero-VM native bottles and Mode 2 built-in macOS engine",
+      width: 1280,
+      height: 640,
+    },
+  },
+  {
+    id: "daily-web-tools",
+    num: "03",
+    eyebrow: "03 / BUILT FOR EVERY DAY",
+    headline: "BUILT FOR EVERY DAY",
+    accent: "Offline-First PWAs",
+    copy: "Live transit ETAs across Hong Kong and six more cities, 3D seat sightlines across 51 cinema venues, and bedside sleep audio tuned for instant mobile launch.",
+    specTag: "3 LIVE PWAS | 51 HK CINEMAS",
+    actionLabel: "Jump to Software Flagships",
+    actionType: "anchor",
+    actionTarget: "#flagships",
+    primaryPlate: {
+      src: "./media/flagships/camup-preview.webp",
+      alt: "CamUP v0.4.0 desktop backup console banner showing automatic USB camera ingest and cloud fan-out",
+      width: 1280,
+      height: 640,
+    },
+    secondaryPlate: {
+      src: "./media/portfolio/trailer-detail.webp",
+      alt: "Physical scale model of bicycle hitched to green-sided cargo trailer on a wooden studio desk",
+      width: 823,
+      height: 578,
+    },
+  },
+];
+
+export interface CraftAccordionItem {
+  id: "hardware" | "desktop" | "systems";
+  index: string;
+  title: string;
+  metric: string;
+  body: string;
+  actionLabel: string;
+  actionType: "modal" | "external" | "anchor";
+  actionTarget: string;
+  plate: ReelPlate;
+}
+
+export const CRAFT_ACCORDION: CraftAccordionItem[] = [
+  {
+    id: "hardware",
+    index: "01",
+    title: "HARDWARE CAD",
+    metric: "173.56 MM / 40 L",
+    body: "From HKDI and Birmingham City University briefs through SolidWorks assemblies, KeyShot surfacing, orthographic control drawings, and physical scale models built for real ergonomics.",
+    actionLabel: "Inspect Bike Trailer",
+    actionType: "modal",
+    actionTarget: "bike-trailer",
+    plate: {
+      src: "./media/portfolio/envy-drawing.webp",
+      alt: "SolidWorks orthographic engineering control drawing of Envy V2 with millimeter dimensions",
+      width: 1191,
+      height: 842,
+    },
+  },
+  {
+    id: "desktop",
+    index: "02",
+    title: "DESKTOP TOOLS",
+    metric: "RUST / C++ / PYTHON",
+    body: "Low-RAM cross-platform browsers, Zero-VM macOS app wrappers on Windows, sheer-glass AI quota monitors, and automated USB camera ingest apps built to run locally without bloat.",
+    actionLabel: "Open CrossMac",
+    actionType: "external",
+    actionTarget: "https://crossmac.pages.dev/",
+    plate: {
+      src: "./media/flagships/crossmac-preview.webp",
+      alt: "CrossMac Windows 11 desktop banner showing Zero-VM native bottles and built-in macOS engine",
+      width: 1280,
+      height: 640,
+    },
+  },
+  {
+    id: "systems",
+    index: "03",
+    title: "SYSTEMS & PLUGINS",
+    metric: "16 SITES / 6 PLUGINS",
+    body: "Antigravity design, typography, and motion plugin kits, weekly generated crawler-block firewall rules, and 16 standalone live sites wired with full source code and offline resilience.",
+    actionLabel: "Browse All 21 Works",
+    actionType: "anchor",
+    actionTarget: "#directory",
+    plate: {
+      src: "./media/portfolio/trailer-detail.webp",
+      alt: "Physical scale model of bicycle hitched to green-sided cargo trailer on a wooden studio desk",
+      width: 823,
+      height: 578,
+    },
+  },
+];
+
+export type FilterCategoryId =
+  | "all"
+  | "industrial"
+  | "Desktop Apps"
+  | "Web PWAs"
+  | "CLI & Security"
+  | "Antigravity Plugins";
+
+export interface SpecPillItem {
+  label: string;
+  filterId: FilterCategoryId;
+  query: string;
+  shape: "pill" | "circle";
+  tilt: number;
+}
+
+export const SPEC_PILLS: SpecPillItem[] = [
+  { label: "SolidWorks", filterId: "industrial", query: "", shape: "pill", tilt: -3 },
+  { label: "KeyShot", filterId: "industrial", query: "", shape: "pill", tilt: 2.5 },
+  { label: "Rust", filterId: "all", query: "Rust", shape: "pill", tilt: -1.5 },
+  { label: "TypeScript", filterId: "all", query: "TypeScript", shape: "pill", tilt: 3 },
+  { label: "Python", filterId: "all", query: "Python", shape: "pill", tilt: -2.5 },
+  { label: "C++", filterId: "all", query: "C++", shape: "circle", tilt: 4 },
+  { label: "PowerShell", filterId: "all", query: "PowerShell", shape: "pill", tilt: -2 },
+  { label: "Web PWAs", filterId: "Web PWAs", query: "", shape: "pill", tilt: 2 },
+  { label: "Desktop Apps", filterId: "Desktop Apps", query: "", shape: "pill", tilt: -3.5 },
+  { label: "Plugins", filterId: "Antigravity Plugins", query: "", shape: "pill", tilt: 1.5 },
+  { label: "Security", filterId: "CLI & Security", query: "", shape: "pill", tilt: -1.5 },
+  { label: "HKDI", filterId: "industrial", query: "HKDI", shape: "circle", tilt: 3.5 },
+  { label: "BCU", filterId: "industrial", query: "Birmingham", shape: "circle", tilt: -4 },
+  { label: "CSWA", filterId: "industrial", query: "CSWA", shape: "circle", tilt: 2.5 },
 ];
