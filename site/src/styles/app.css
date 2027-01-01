@@ -638,6 +638,35 @@ section[id] {
 }
 
 /* 03 / Complete 20-Work Index */
+.directory-cover-plate {
+  margin: 0 0 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+.directory-cover-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1344 / 756;
+  object-fit: cover;
+}
+
+.directory-cover-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;

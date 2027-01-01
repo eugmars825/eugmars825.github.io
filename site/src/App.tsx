@@ -280,10 +280,10 @@ export function App() {
             <div className="section-header">
               <div>
                 <p className="section-index tabular-nums">01 / SOFTWARE FLAGSHIPS</p>
-                <h2 className="section-title">Shipped desktop tools &amp; web apps</h2>
+                <h2 className="section-title">Desktop apps &amp; daily-use web tools</h2>
               </div>
               <p className="section-desc">
-                Every software project runs on its own dedicated Cloudflare Pages domain with live demos, source code, and reproducible builds.
+                Native Windows and macOS utilities alongside fast Hong Kong transit, cinema, and sleep web apps, each shipped with a live site, interactive preview, and full source code.
               </p>
             </div>
 
@@ -457,6 +457,20 @@ export function App() {
                 Filter across industrial design studies, desktop apps, web PWAs, CLI security tools, and Antigravity plugins.
               </p>
             </div>
+
+            <figure className="directory-cover-plate">
+              <img
+                src="./media/directory-mono-cover.webp"
+                alt="Editorial two-ink print cover in charcoal and signal red on pale beige paper reading Complete Index, 03, EUGMARS825 / 20 WORKS, 2019-2026 alongside a halftone drafting compass arc"
+                width={1344}
+                height={756}
+                loading="lazy"
+              />
+              <figcaption className="directory-cover-caption">
+                <span>Editorial print plate | Charcoal (#30343A) + Signal Red (#C83232) on Pale Beige (#F5F1E8)</span>
+                <span className="tabular-nums">Plate 03 / Index</span>
+              </figcaption>
+            </figure>
 
             <div className="filter-bar">
               <div className="tab-track" role="tablist" aria-label="Work disciplines">

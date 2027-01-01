@@ -29,4 +29,11 @@ function copyDir(src, dst) {
 
 const portCount = copyDir(path.join(repoRoot, "assets", "portfolio"), path.join(mediaDir, "portfolio"));
 const flagCount = copyDir(path.join(repoRoot, "assets", "flagships"), path.join(mediaDir, "flagships"));
-console.log(`Synced robots.txt, ${portCount} portfolio renders, and ${flagCount} flagship previews.`);
+
+for (const name of ["directory-mono-cover.webp", "og-mono-cover.webp"]) {
+  const src = path.join(repoRoot, "assets", name);
+  if (!fs.existsSync(src)) throw new Error(`Missing cover asset: ${src}`);
+  fs.copyFileSync(src, path.join(mediaDir, name));
+}
+
+console.log(`Synced robots.txt, ${portCount} portfolio renders, ${flagCount} flagship previews, and 2 mono-color covers.`);

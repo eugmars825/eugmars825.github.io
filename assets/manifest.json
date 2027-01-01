@@ -94,5 +94,17 @@
       "height": 640,
       "bytes": 44648
     }
+  },
+  "covers": {
+    "directory-mono-cover.webp": {
+      "width": 1344,
+      "height": 756,
+      "bytes": 116094
+    },
+    "og-mono-cover.webp": {
+      "width": 1280,
+      "height": 640,
+      "bytes": 98696
+    }
   }
 }
